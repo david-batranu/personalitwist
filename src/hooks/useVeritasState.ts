@@ -5,13 +5,14 @@ import { computeReport } from '../engine/scoring';
 import { decodeSharePayload } from '../engine/shareCodec';
 import type {
   AppTab,
+  ComparisonGroup,
   ReportResult,
   StoredState,
   TestMode,
   ThemeMode,
 } from '../types/personality';
 
-const STORAGE_KEY = 'veritas_state_v2';
+const STORAGE_KEY = 'veritas_state_v3';
 
 export type ScreenMode = 'landing' | 'dashboard';
 
@@ -39,7 +40,7 @@ function loadStoredState(): StoredState {
     mode: 'complet',
     theme: getInitialTheme(),
     completedSteps: [],
-    reflections: {},
+    group: 'toti',
     isDemo: false,
   };
 
@@ -73,19 +74,17 @@ function loadStoredState(): StoredState {
       ? parsed.completedSteps.filter((x): x is string => typeof x === 'string')
       : [];
 
-    const reflections: Record<string, string> = {};
-    if (parsed.reflections && typeof parsed.reflections === 'object') {
-      for (const [k, v] of Object.entries(parsed.reflections)) {
-        if (typeof v === 'string') reflections[k] = v;
-      }
-    }
+    const group: ComparisonGroup =
+      parsed.group === 'femei' || parsed.group === 'barbati'
+        ? parsed.group
+        : 'toti';
 
     return {
       answers,
       mode,
       theme,
       completedSteps,
-      reflections,
+      group,
       isDemo: Boolean(parsed.isDemo),
     };
   } catch {
@@ -151,6 +150,8 @@ export function useVeritasState() {
       ? DEMO_ANSWERS
       : state.answers;
 
+  const activeGroup = sharedPayload ? sharedPayload.group : state.group;
+
   const modeQuestions = useMemo(
     () => getQuestionsForMode(activeMode),
     [activeMode],
@@ -178,8 +179,8 @@ export function useVeritasState() {
 
   const report: ReportResult | null = useMemo(() => {
     if (!hasReport) return null;
-    return computeReport(activeAnswers, activeMode);
-  }, [hasReport, activeAnswers, activeMode]);
+    return computeReport(activeAnswers, activeMode, activeGroup);
+  }, [hasReport, activeAnswers, activeMode, activeGroup]);
 
   const setTheme = useCallback((theme: ThemeMode) => {
     setState((prev) => ({ ...prev, theme }));
@@ -278,14 +279,8 @@ export function useVeritasState() {
     });
   }, []);
 
-  const setReflection = useCallback((promptId: string, value: string) => {
-    setState((prev) => ({
-      ...prev,
-      reflections: {
-        ...prev.reflections,
-        [promptId]: value,
-      },
-    }));
+  const setGroup = useCallback((group: ComparisonGroup) => {
+    setState((prev) => ({ ...prev, group }));
   }, []);
 
   const goHome = useCallback(() => {
@@ -327,7 +322,7 @@ export function useVeritasState() {
     setAnswer,
     resetTest,
     toggleStep,
-    setReflection,
+    setGroup,
     goHome,
     openReport,
   };

@@ -2,10 +2,16 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ARCHETYPES } from '../data/archetypes';
+import { DOMAINS } from '../data/domains';
+import { FACETS } from '../data/facets';
+import { METHODS } from '../data/methods';
 import { PITFALLS } from '../data/pitfalls';
-import { QUESTIONS, getQuestionsForMode } from '../data/questions';
+import {
+  DOMAIN_FACETS,
+  QUESTIONS,
+  getQuestionsForMode,
+} from '../data/questions';
 import { STRENGTHS } from '../data/strengths';
-import { TRAIT_ORDER, TRAITS } from '../data/traits';
 
 function collectSourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -23,24 +29,29 @@ function collectStrings(value: unknown): string[] {
   return [];
 }
 
-const RESULT_TEXTS = collectStrings([ARCHETYPES, STRENGTHS, PITFALLS, TRAITS]);
+const FACET_IDS = Object.values(DOMAIN_FACETS).flat();
+
+const RESULT_TEXTS = collectStrings([
+  ARCHETYPES,
+  DOMAINS,
+  FACETS,
+  METHODS,
+  PITFALLS,
+  STRENGTHS,
+]);
 
 describe('întrebările', () => {
-  it('sunt 48, dintre care 24 rapide, împărțite egal', () => {
-    expect(QUESTIONS).toHaveLength(48);
-    expect(getQuestionsForMode('rapid')).toHaveLength(24);
-    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(48);
-    expect(new Set(QUESTIONS.map((q) => q.text)).size).toBe(48);
-
-    for (const trait of TRAIT_ORDER) {
-      for (const pole of ['low', 'high'] as const) {
-        for (const side of ['strength', 'pitfall'] as const) {
-          const cell = QUESTIONS.filter(
-            (q) => q.trait === trait && q.pole === pole && q.side === side,
-          );
-          expect(cell).toHaveLength(2);
-          expect(cell.filter((q) => q.rapid)).toHaveLength(1);
-        }
+  it('sunt 60, dintre care 30 rapide, cu tot atâtea directe câte inverse', () => {
+    expect(QUESTIONS).toHaveLength(60);
+    expect(getQuestionsForMode('rapid')).toHaveLength(30);
+    for (const key of ['id', 'text', 'ipip'] as const) {
+      expect(new Set(QUESTIONS.map((q) => q[key])).size).toBe(60);
+    }
+    for (const facet of FACET_IDS) {
+      for (const reversed of [false, true]) {
+        const cell = QUESTIONS.filter((q) => q.facet === facet && q.reversed === reversed);
+        expect(cell).toHaveLength(2);
+        expect(cell.filter((q) => q.rapid)).toHaveLength(1);
       }
     }
   });
@@ -51,7 +62,7 @@ describe('întrebările', () => {
   });
 
   it('nu vin două la rând despre aceeași trăsătură', () => {
-    const repeated = QUESTIONS.filter((q, i) => i > 0 && QUESTIONS[i - 1].trait === q.trait);
+    const repeated = QUESTIONS.filter((q, i) => i > 0 && QUESTIONS[i - 1].domain === q.domain);
     expect(repeated).toEqual([]);
   });
 });
@@ -59,10 +70,20 @@ describe('întrebările', () => {
 describe('textele', () => {
   it('titlurile încap pe etichete', () => {
     const titles = [STRENGTHS, PITFALLS].flatMap((set) =>
-      TRAIT_ORDER.flatMap((t) => [set[t].low.title, set[t].high.title]),
+      FACET_IDS.flatMap((f) => [set[f].low.title, set[f].high.title]),
     );
-    expect(new Set(titles).size).toBe(24);
+    expect(new Set(titles).size).toBe(60);
     expect(titles.filter((t) => t.length > 28)).toEqual([]);
+  });
+
+  it('exercițiile au forma „dacă…, …” și o metodă cu sursă', () => {
+    const steps = FACET_IDS.flatMap((f) => [PITFALLS[f].low.step, PITFALLS[f].high.step]);
+    expect(steps.filter((s) => !/^Dacă [^.]+, /.test(s.plan)).map((s) => s.plan)).toEqual([]);
+    expect(new Set(steps.map((s) => s.method))).toEqual(new Set(Object.keys(METHODS)));
+    for (const { source, url } of Object.values(METHODS)) {
+      expect(source).toMatch(/, (19|20)\d\d$/);
+      expect(url).toMatch(/^https:\/\//);
+    }
   });
 
   it('nu presupun genul cititorului', () => {

@@ -10,15 +10,19 @@ import {
 } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { PERSPECTIVES } from '../data/perspectives';
-import { TRAIT_ORDER, TRAITS } from '../data/traits';
+import { DOMAINS } from '../data/domains';
+import { NORM_SAMPLE_SIZE } from '../data/norms';
 import { pickVisible } from '../engine/scoring';
 import type {
   AppTab,
+  ComparisonGroup,
   PerspectiveKind,
   ReportResult,
 } from '../types/personality';
+import { COMPARISON_NOTES } from './ui/comparisonNotes';
+import { ComparisonPicker } from './ui/ComparisonPicker';
 import { InsightText } from './ui/InsightText';
-import { TraitSlider } from './ui/TraitSlider';
+import { ScaleSlider } from './ui/ScaleSlider';
 
 interface SummaryViewProps {
   report: ReportResult;
@@ -27,12 +31,18 @@ interface SummaryViewProps {
   onStartOwnTest: () => void;
   onExtendTest: () => void;
   onNavigateTab: (tab: AppTab) => void;
+  onChangeGroup: (group: ComparisonGroup) => void;
   onPrint: () => void;
   onOpenShare: () => void;
 }
 
-/** Sub atât, trăsătura principală abia iese din mijloc. */
-const WEAK_LEAN = 30;
+/** Trăsăturile, de la cea mai pronunțată. */
+function byStrength(domains: ReportResult['domains']) {
+  return [...domains].sort((a, b) => b.prominence - a.prominence);
+}
+
+const SOURCE_LINK =
+  'font-semibold underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:decoration-slate-600 dark:hover:text-white';
 
 const CARD_STYLES = {
   light: {
@@ -105,13 +115,13 @@ function PerspectiveCard({
 
       {kind === 'moderate' ? (
         <div className="mt-5 space-y-5">
-          {report.traits.slice(0, 2).map((trait) => (
-            <div key={trait.id}>
+          {byStrength(report.domains).slice(0, 2).map((domain) => (
+            <div key={domain.id}>
               <h3 className="text-[15.5px] font-bold text-slate-900 dark:text-white">
-                {TRAITS[trait.id].label}
+                {domain.label}
               </h3>
               <p className="mt-1.5 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200">
-                {trait.text}
+                {domain.text}
               </p>
             </div>
           ))}
@@ -125,7 +135,7 @@ function PerspectiveCard({
             <InsightText insight={insights[0]} className="mt-1.5" />
           </div>
           <p className="mt-6 text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
-            {kind === 'light' ? 'Și mai ai:' : 'Și mai sunt:'}
+            Pe lângă asta:
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {insights.slice(1).map((insight) => (
@@ -158,14 +168,12 @@ export function SummaryView({
   onStartOwnTest,
   onExtendTest,
   onNavigateTab,
+  onChangeGroup,
   onPrint,
   onOpenShare,
 }: SummaryViewProps) {
   const { archetype, secondaryArchetype } = report;
   const isOwn = !isDemoView && !isSharedView;
-  const orderedTraits = TRAIT_ORDER.map(
-    (id) => report.traits.find((t) => t.id === id)!,
-  );
 
   return (
     <div className="space-y-5">
@@ -209,14 +217,13 @@ export function SummaryView({
           {archetype.intro}
         </p>
         <p className="mt-4 text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-          {archetype.trait && (
+          {archetype.domain && (
             <>
-              Numele vine de la trăsătura care se vede cel mai tare la tine:{' '}
+              Numele e o poreclă, nu un verdict. Vine de la ce iese cel mai tare
+              în evidență, adică{' '}
               <strong className="text-slate-800 dark:text-slate-100">
-                {TRAITS[archetype.trait].label.toLowerCase()}
+                {DOMAINS[archetype.domain].label.toLowerCase()}
               </strong>
-              {Math.abs(report.traits[0].position) < WEAK_LEAN &&
-                ', deși nici ea nu e departe de mijloc'}
               .{' '}
             </>
           )}
@@ -246,8 +253,8 @@ export function SummaryView({
         {isOwn && report.mode === 'rapid' && (
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-slate-600 dark:text-slate-300">
             <span>
-              Ai făcut varianta rapidă. Cu încă 24 de întrebări, rezultatul e
-              mai precis.
+              Ai făcut varianta rapidă. Cu încă 30 de întrebări, benzile de pe
+              linii se îngustează.
             </span>
             <Button
               onPress={onExtendTest}
@@ -265,12 +272,23 @@ export function SummaryView({
             {isOwn ? 'Unde te așezi' : 'Unde se așază'}
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Niciun capăt nu e cel bun. Fiecare are avantajele și nota lui de
-            plată.
+            Punctul arată locul printre 100 de oameni puși în șir, iar banda
+            colorată, cât de sigur e: în vreo 8 cazuri din 10, locul adevărat e
+            undeva în ea. Niciun capăt nu e cel bun.
           </p>
+          <div className="mt-4 space-y-2">
+            {!isSharedView && (
+              <ComparisonPicker value={report.group} onChange={onChangeGroup} />
+            )}
+            {COMPARISON_NOTES[report.group] && (
+              <p className="text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {COMPARISON_NOTES[report.group]}
+              </p>
+            )}
+          </div>
           <div className="mt-5 space-y-5">
-            {orderedTraits.map((trait) => (
-              <TraitSlider key={trait.id} trait={trait} />
+            {report.domains.map((domain) => (
+              <ScaleSlider key={domain.id} scale={domain} />
             ))}
           </div>
         </div>
@@ -336,6 +354,37 @@ export function SummaryView({
             </Button>
           </div>
         </article>
+      </section>
+
+      <section className="px-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+        <h2 className="font-bold text-slate-700 dark:text-slate-200">
+          Cât să crezi din toate astea
+        </h2>
+        <p className="mt-1.5 max-w-3xl">
+          Testul măsoară cele cinci trăsături mari din psihologie (Big Five), cu
+          întrebări adaptate din{' '}
+          <a
+            href="https://ipip.ori.org/"
+            target="_blank"
+            rel="noreferrer"
+            className={SOURCE_LINK}
+          >
+            International Personality Item Pool
+          </a>
+          , și te compară cu{' '}
+          <a
+            href="https://osf.io/tbmh5/"
+            target="_blank"
+            rel="noreferrer"
+            className={SOURCE_LINK}
+          >
+            {NORM_SAMPLE_SIZE.toLocaleString('ro-RO')} de adulți
+          </a>{' '}
+          care au răspuns la întrebările originale, în engleză, cei mai mulți din
+          SUA. Varianta în română nu a fost validată, iar textele sunt scrise de
+          noi, nu de un psiholog. Dacă ceva nu se potrivește, ai voie să nu ne
+          crezi. Unele lucruri se văd totuși mai clar din afară.
+        </p>
       </section>
     </div>
   );

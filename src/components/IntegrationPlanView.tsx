@@ -1,32 +1,25 @@
-import { Check, Download, Lock } from 'lucide-react';
-import {
-  Button,
-  Checkbox,
-  Label,
-  TextArea,
-  TextField,
-} from 'react-aria-components';
+import { Check, Download } from 'lucide-react';
+import { Button, Checkbox } from 'react-aria-components';
+import { METHODS } from '../data/methods';
 import type { ReportResult } from '../types/personality';
 
 interface IntegrationPlanViewProps {
   report: ReportResult;
   completedSteps: string[];
   onToggleStep: (stepId: string) => void;
-  reflections: Record<string, string>;
-  onChangeReflection: (promptId: string, value: string) => void;
   onPrint: () => void;
 }
+
+const SOURCE_LINK =
+  'font-semibold underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:decoration-slate-600 dark:hover:text-white';
 
 export function IntegrationPlanView({
   report,
   completedSteps,
   onToggleStep,
-  reflections,
-  onChangeReflection,
   onPrint,
 }: IntegrationPlanViewProps) {
   const exercises = report.pitfalls.slice(0, 4);
-  const questions = report.pitfalls.slice(0, 3);
   const doneCount = exercises.filter((p) => completedSteps.includes(p.id)).length;
 
   return (
@@ -38,8 +31,8 @@ export function IntegrationPlanView({
           </h1>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
             Alege un singur exercițiu și încearcă-l două săptămâni. Dacă nu
-            merge, alege altul. Sunt puse în ordine, de la ce te încurcă cel mai
-            des.
+            merge, alege altul. Le-am pus în ordine, începând cu ce iese cel mai
+            tare în evidență la tine.
           </p>
         </div>
         <Button
@@ -51,89 +44,96 @@ export function IntegrationPlanView({
         </Button>
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-12">
-        <section className="space-y-3 lg:col-span-7">
-          <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-              De încercat
-            </h2>
-            <span className="tabular-nums text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
-              {doneCount} din {exercises.length} încercate
-            </span>
-          </div>
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between px-1">
+          <h2 className="text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+            De încercat
+          </h2>
+          <span className="tabular-nums text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
+            {doneCount} din {exercises.length} încercate
+          </span>
+        </div>
 
+        <div className="grid gap-4 lg:grid-cols-2">
           {exercises.map(({ id, title, step }) => {
             const isChecked = completedSteps.includes(id);
+            const method = METHODS[step.method];
             return (
-              <Checkbox
+              <article
                 key={id}
-                isSelected={isChecked}
-                onChange={() => onToggleStep(id)}
-                className={`group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition sm:p-5 ${
+                className={`flex flex-col rounded-2xl border p-5 shadow-xs transition sm:p-6 ${
                   isChecked
                     ? 'border-emerald-300/90 bg-emerald-50/50 dark:border-emerald-500/35 dark:bg-emerald-950/20'
                     : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-[#131b29]'
                 }`}
               >
-                <span
-                  className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
-                    isChecked
-                      ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-slate-950'
-                      : 'border-slate-300 bg-white group-hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-900'
-                  }`}
+                <Checkbox
+                  isSelected={isChecked}
+                  onChange={() => onToggleStep(id)}
+                  className="group flex cursor-pointer items-start gap-3.5"
                 >
-                  {isChecked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[15.5px] font-bold text-slate-900 dark:text-white">
-                    {step.title}
-                  </div>
-                  <p className="mt-1 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
-                    {step.description}
-                  </p>
-                  <p className="mt-2 text-[12.5px] text-slate-500 dark:text-slate-400">
-                    {step.frequency}. Pentru că: „{title.toLowerCase()}”.
-                  </p>
-                </div>
-              </Checkbox>
+                  <span
+                    className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition group-focus-visible:ring-2 group-focus-visible:ring-indigo-500 ${
+                      isChecked
+                        ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-slate-950'
+                        : 'border-slate-300 bg-white group-hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-900'
+                    }`}
+                  >
+                    {isChecked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15.5px] font-bold text-slate-900 dark:text-white">
+                      {step.title}
+                    </span>
+                    <span className="mt-1 block text-[14px] leading-relaxed text-slate-700 dark:text-slate-200">
+                      {step.plan}
+                    </span>
+                    <span className="mt-2 block text-[12.5px] text-slate-500 dark:text-slate-400">
+                      De ce: „{title}”.
+                    </span>
+                  </span>
+                </Checkbox>
+                <p className="mt-auto pt-4 pl-[34px] text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                  <strong className="text-slate-700 dark:text-slate-200">
+                    {method.name}.
+                  </strong>{' '}
+                  {method.idea}{' '}
+                  <a
+                    href={method.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={SOURCE_LINK}
+                  >
+                    {method.source}
+                  </a>
+                </p>
+              </article>
             );
           })}
-        </section>
+        </div>
+      </section>
 
-        <section className="space-y-3 lg:col-span-5">
-          <h2 className="px-1 text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Trei întrebări doar pentru tine
-          </h2>
-          <div className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#131b29]">
-            <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Ce scrii aici rămâne în browserul tău. Nu ajunge la noi și nu
-              apare în linkul pe care îl trimiți altora.
-            </p>
-
-            {questions.map(({ id, prompt }) => (
-              <TextField
-                key={id}
-                value={reflections[id] ?? ''}
-                onChange={(val) => onChangeReflection(id, val)}
-                className="flex flex-col gap-1"
-              >
-                <Label className="text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white">
-                  {prompt.question}
-                </Label>
-                <span className="text-[12.5px] text-slate-500 dark:text-slate-400">
-                  {prompt.hint}
-                </span>
-                <TextArea
-                  rows={3}
-                  placeholder="Scrie cum îți vine, nu corectează nimeni"
-                  className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
-                />
-              </TextField>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className="max-w-3xl px-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+        <h2 className="font-bold text-slate-700 dark:text-slate-200">
+          Cât ajută, de fapt
+        </h2>
+        <p className="mt-1.5">
+          Metodele de mai sus sunt studiate. Exercițiile, așa cum le-am scris
+          noi, nu. Toate încep cu „dacă”, fiindcă e mai ușor să faci un lucru
+          când știi dinainte la ce moment îl faci. Și merită să le și faci:
+          într-un{' '}
+          <a
+            href="https://bps.org.uk/research-digest/merely-desiring-alter-your-personality-not-enough-and-may-backfire-unless-you-take"
+            target="_blank"
+            rel="noreferrer"
+            className={SOURCE_LINK}
+          >
+            studiu de vreo patru luni
+          </a>
+          , s-au schimbat cei care și-au dus exercițiile la capăt, nu cei care
+          doar și le-au propus.
+        </p>
+      </section>
     </div>
   );
 }

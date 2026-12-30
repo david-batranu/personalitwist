@@ -1,13 +1,14 @@
+import { METHODS } from '../data/methods';
 import { PERSPECTIVES } from '../data/perspectives';
-import { TRAIT_ORDER, TRAITS } from '../data/traits';
 import { pickVisible } from '../engine/scoring';
 import type { ReportResult } from '../types/personality';
-import { TraitSlider } from './ui/TraitSlider';
+import { COMPARISON_NOTES } from './ui/comparisonNotes';
+import { FAINT_INTRO } from './ui/InsightText';
+import { ScaleSlider } from './ui/ScaleSlider';
 
 interface PrintReportProps {
   report: ReportResult;
   completedSteps: string[];
-  reflections: Record<string, string>;
 }
 
 const COLORS = {
@@ -17,11 +18,7 @@ const COLORS = {
 } as const;
 
 /** Varianta A4 pentru tipărit sau PDF. Mereu pe fundal alb, indiferent de temă. */
-export function PrintReport({
-  report,
-  completedSteps,
-  reflections,
-}: PrintReportProps) {
+export function PrintReport({ report, completedSteps }: PrintReportProps) {
   const { archetype } = report;
   const dateLabel = new Date().toLocaleDateString('ro-RO', {
     day: 'numeric',
@@ -29,10 +26,8 @@ export function PrintReport({
     year: 'numeric',
   });
   const exercises = report.pitfalls.slice(0, 4);
-  const notes = report.pitfalls
-    .slice(0, 3)
-    .map((p) => ({ ...p.prompt, id: p.id, text: (reflections[p.id] ?? '').trim() }))
-    .filter((p) => p.text.length > 0);
+  const facets = report.domains.flatMap((d) => d.facets);
+  const comparisonOf = (id: string) => facets.find((f) => f.id === id)!.comparison;
 
   const sections = [
     {
@@ -40,8 +35,9 @@ export function PrintReport({
       items: pickVisible(report.strengths).map((i) => ({
         id: i.id,
         title: i.title,
-        tag: i.level,
-        text: i.text,
+        tag: comparisonOf(i.facet),
+        text: i.faint ? FAINT_INTRO + i.text : i.text,
+        facets: [],
       })),
     },
     {
@@ -49,17 +45,19 @@ export function PrintReport({
       items: pickVisible(report.pitfalls).map((i) => ({
         id: i.id,
         title: i.title,
-        tag: i.level,
-        text: i.text,
+        tag: comparisonOf(i.facet),
+        text: i.faint ? FAINT_INTRO + i.text : i.text,
+        facets: [],
       })),
     },
     {
       kind: 'moderate' as const,
-      items: report.traits.map((t) => ({
-        id: t.id,
-        title: TRAITS[t.id].label,
-        tag: t.verdict,
-        text: t.text,
+      items: report.domains.map((d) => ({
+        id: d.id,
+        title: d.label,
+        tag: d.verdict,
+        text: d.aside ? `${d.text} ${d.aside}` : d.text,
+        facets: d.facets,
       })),
     },
   ];
@@ -86,13 +84,15 @@ export function PrintReport({
 
       <div className="mt-5 space-y-6">
         <section className="print-break-avoid grid grid-cols-2 gap-x-8 gap-y-4">
-          {TRAIT_ORDER.map((id) => (
-            <TraitSlider
-              key={id}
-              trait={report.traits.find((t) => t.id === id)!}
-              forPrint
-            />
+          {report.domains.map((domain) => (
+            <ScaleSlider key={domain.id} scale={domain} size="print" />
           ))}
+          <p className="self-center text-[9.5px] leading-relaxed text-slate-600">
+            Punctul arată locul printre 100 de oameni puși în șir. Banda
+            colorată arată cât de sigur e: în vreo 8 cazuri din 10, locul
+            adevărat e undeva în ea.
+            {COMPARISON_NOTES[report.group] && ` ${COMPARISON_NOTES[report.group]}`}
+          </p>
         </section>
 
         {sections.map(({ kind, items }) => (
@@ -127,6 +127,13 @@ export function PrintReport({
                   <p className="mt-1 text-[10.5px] leading-relaxed text-slate-800">
                     {item.text}
                   </p>
+                  {item.facets.length > 0 && (
+                    <div className="mt-2.5 space-y-2 border-t border-slate-300 pt-2">
+                      {item.facets.map((facet) => (
+                        <ScaleSlider key={facet.id} scale={facet} size="print" />
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -145,29 +152,15 @@ export function PrintReport({
                   <strong>
                     {/[?!]$/.test(step.title) ? step.title : `${step.title}.`}
                   </strong>{' '}
-                  {step.description}{' '}
-                  <em className="text-slate-600">{step.frequency}.</em>
+                  {step.plan}{' '}
+                  <span className="text-slate-600">
+                    (Metoda: {METHODS[step.method].source})
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
         </section>
-
-        {notes.length > 0 && (
-          <section className="print-break-avoid rounded-xl border border-slate-200 p-4">
-            <h2 className="text-[14px] font-extrabold">Ce ai notat</h2>
-            <div className="mt-2 space-y-2.5 text-[11px]">
-              {notes.map((note) => (
-                <div key={note.id}>
-                  <div className="font-bold">{note.question}</div>
-                  <p className="mt-0.5 whitespace-pre-wrap text-slate-700">
-                    {note.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         <section className="print-break-avoid text-center">
           <p className="text-[13px] font-semibold">„{archetype.quote}”</p>
@@ -175,7 +168,9 @@ export function PrintReport({
             {archetype.closing}
           </p>
           <p className="mt-4 text-[10px] text-slate-500">
-            Testul e făcut ca să te pună pe gânduri. Nu e un diagnostic.
+            Trăsăturile sunt cele din modelul Big Five, cu întrebări adaptate
+            din International Personality Item Pool. Varianta în română nu a
+            fost validată și nu e un diagnostic.
           </p>
         </section>
       </div>

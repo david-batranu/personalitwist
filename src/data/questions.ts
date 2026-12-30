@@ -1,188 +1,211 @@
-import type { Pole, Question, Side, TestMode, TraitId } from '../types/personality';
+import type { DomainId, FacetId, Question, TestMode } from '../types/personality';
 
 export const LIKERT_OPTIONS = [
   { value: 1, label: 'Deloc' },
   { value: 2, label: 'Mai degrabă nu' },
-  { value: 3, label: 'Depinde' },
+  { value: 3, label: 'Așa și așa' },
   { value: 4, label: 'Mai degrabă da' },
   { value: 5, label: 'Exact eu' },
 ] as const;
 
+/** Trăsăturile mari, în ordinea în care se rotesc întrebările, cu detaliile lor. */
+export const DOMAIN_FACETS: Record<DomainId, [FacetId, FacetId, FacetId]> = {
+  extraversie: ['sociabilitate', 'initiativa', 'ritm'],
+  agreabilitate: ['empatie', 'blandete', 'incredere'],
+  constiinciozitate: ['ordine', 'disciplina', 'chibzuinta'],
+  neliniste: ['griji', 'nervi', 'presiune'],
+  deschidere: ['curiozitate', 'frumos', 'noutate'],
+};
+
+type Item = [ipip: number, text: string];
+
 /**
- * Reguli pentru întrebări: o singură idee, o situație concretă, cuvinte de zi
- * cu zi, fără forme care presupun genul celui care răspunde.
+ * Întrebările sunt adaptate după International Personality Item Pool
+ * (ipip.ori.org, domeniu public). Numărul e cel din IPIP-NEO-300 și leagă
+ * fiecare întrebare de mediile din `norms.ts`.
  *
- * Fiecare trăsătură are 8 întrebări: 2 capete × (2 calități + 2 cusururi).
- * Prima din fiecare pereche intră și în varianta rapidă.
+ * Fiecare detaliu are două întrebări spre capătul de sus și două spre cel de
+ * jos, ca să nu conteze dacă cineva zice „da” din obișnuință. Prima din fiecare
+ * pereche intră și în varianta rapidă.
+ *
+ * Reguli: o singură idee, cuvinte de zi cu zi, pe cât se poate fără negații și
+ * fără forme care presupun genul celui care răspunde. Dacă schimbi sensul unei
+ * întrebări, mediile ei nu mai sunt valabile.
  */
-const POOL: Record<TraitId, Record<Pole, Record<Side, [string, string]>>> = {
-  gandire: {
-    high: {
-      strength: [
-        'Înainte să mă apuc de ceva, mă gândesc ce ar putea merge prost.',
-        'Când cumpăr ceva mai scump, citesc și compar până mă lămuresc.',
-      ],
-      pitfall: [
-        'Am pierdut ocazii bune pentru că m-am gândit prea mult.',
-        'După ce iau o decizie, tot mă întreb dacă nu era mai bună cealaltă.',
-      ],
-    },
-    low: {
-      strength: [
-        'Mă hotărăsc repede, fără să mă chinui.',
-        'Am încredere în prima mea impresie.',
-      ],
-      pitfall: [
-        'Mă bag în câte ceva și abia apoi îmi dau seama ce presupune.',
-        'Cumpăr lucruri din impuls și după aceea îmi pare rău.',
-      ],
-    },
+const POOL: Record<FacetId, { up: [Item, Item]; down: [Item, Item] }> = {
+  sociabilitate: {
+    up: [
+      [2, 'Îmi fac prieteni ușor.'],
+      [37, 'La petreceri stau de vorbă cu tot felul de oameni.'],
+    ],
+    down: [
+      [157, 'Mi-e mai bine fără lume în jur.'],
+      [272, 'Țin oamenii la distanță.'],
+    ],
   },
-  oameni: {
-    high: {
-      strength: [
-        'Când le e greu, prietenii pe mine mă sună.',
-        'Îmi dau seama când cineva zice „sunt bine” și, de fapt, nu e.',
-      ],
-      pitfall: [
-        'Zic „da” când, de fapt, aș vrea să zic „nu”.',
-        'Mă ocup de problemele altora și le las pe ale mele la urmă.',
-      ],
-    },
-    low: {
-      strength: [
-        'Pot să ascult o problemă grea fără să o iau cu mine acasă.',
-        'Judec o situație la rece, chiar dacă țin la oamenii implicați.',
-      ],
-      pitfall: [
-        'Țin la oameni, dar le spun rar lucrul ăsta.',
-        'Mi s-a zis că par rece sau greu de citit.',
-      ],
-    },
-  },
-  independenta: {
-    high: {
-      strength: [
-        'Când se strică ceva, întâi încerc să rezolv pe cont propriu.',
-        'Dacă eu cred într-o decizie, mă țin de ea și când ceilalți strâmbă din nas.',
-      ],
-      pitfall: [
-        'Cer ajutor abia când nu mai am încotro.',
-        'Mai bine fac eu decât să las pe altcineva și să iasă altfel decât vreau.',
-      ],
-    },
-    low: {
-      strength: [
-        'Înainte de o decizie importantă, cer părerea cuiva.',
-        'Îmi iese treaba mai bine când lucrez împreună cu cineva.',
-      ],
-      pitfall: [
-        'Când cineva nu e de acord cu mine, încep să cred că greșesc eu.',
-        'Îmi e greu să mă hotărăsc până nu-mi zice cineva că e bine.',
-      ],
-    },
-  },
-  schimbare: {
-    high: {
-      strength: [
-        'Când se strică planul în ultima clipă, găsesc repede altă variantă.',
-        'Îmi place să încerc lucruri pe care nu le-am mai făcut.',
-      ],
-      pitfall: [
-        'Încep multe lucruri și termin puține.',
-        'Mă plictisesc repede și de lucruri care la început îmi plăceau mult.',
-      ],
-    },
-    low: {
-      strength: [
-        'Dacă am zis că vin la șapte, la șapte sunt acolo.',
-        'Mă țin de un obicei bun luni sau chiar ani la rând.',
-      ],
-      pitfall: [
-        'O schimbare de ultim moment îmi strică toată ziua.',
-        'Rămân la ce știu, chiar și când nu mai merge prea bine.',
-      ],
-    },
+  initiativa: {
+    up: [
+      [12, 'De obicei, eu preiau comanda.'],
+      [42, 'Într-un grup, încerc să conduc eu.'],
+    ],
+    down: [
+      [192, 'De obicei stau în umbră.'],
+      [282, 'Îmi țin părerile pentru mine.'],
+    ],
   },
   ritm: {
-    high: {
-      strength: [
-        'Dacă îmi pasă de ceva, fac mai mult decât mi se cere.',
-        'Când se îngroașă gluma, mă adun și duc treaba până la capăt.',
-      ],
-      pitfall: [
-        'Mă cert zile întregi pentru greșeli pe care altcuiva i le-aș ierta pe loc.',
-        'Când stau degeaba, mă apucă vinovăția.',
-      ],
-    },
-    low: {
-      strength: [
-        'Pot să iau o pauză fără să mă gândesc la ce am de făcut.',
-        'Nu mă agit pentru lucruri mărunte.',
-      ],
-      pitfall: [
-        'Las lucrurile pe ultima sută de metri.',
-        'Dacă nu mă zorește nimeni, amân.',
-      ],
-    },
+    up: [
+      [47, 'Sunt mereu în mișcare.'],
+      [17, 'Fac mereu câte ceva.'],
+    ],
+    down: [
+      [167, 'Îmi place să o iau ușor.'],
+      [197, 'Îmi place să fac lucrurile fără grabă.'],
+    ],
   },
-  sinceritate: {
-    high: {
-      strength: [
-        'Când mă deranjează ceva, spun.',
-        'Zic și lucrul pe care toți îl gândesc, dar nu-l spune nimeni.',
-      ],
-      pitfall: [
-        'Am rănit oameni pentru că am spus lucrurile prea dur.',
-        'Când nu sunt de acord cu cineva, îmi scapă câte o ironie.',
-      ],
-    },
-    low: {
-      strength: [
-        'Dacă am de spus ceva greu, aștept momentul potrivit.',
-        'Reușesc să spun un lucru neplăcut fără să se supere omul.',
-      ],
-      pitfall: [
-        'Când mă supără cineva, tac și aștept să-și dea seama.',
-        'Ca să nu iasă scandal, zic că e în regulă și când nu e.',
-      ],
-    },
+  empatie: {
+    up: [
+      [74, 'Îmi place mult să ajut oamenii.'],
+      [104, 'Îmi pasă de ceilalți.'],
+    ],
+    down: [
+      [194, 'Îmi e indiferent ce simt alții.'],
+      [149, 'Problemele altora mă plictisesc.'],
+    ],
+  },
+  blandete: {
+    up: [
+      [134, 'Am o vorbă bună pentru oricine.'],
+      [49, 'Urăsc certurile.'],
+    ],
+    down: [
+      [109, 'Am limba ascuțită.'],
+      [259, 'Dacă cineva îmi face rău, i-o plătesc.'],
+    ],
+  },
+  incredere: {
+    up: [
+      [34, 'Cred că oamenii au, în general, intenții bune.'],
+      [4, 'Am încredere în oameni.'],
+    ],
+    down: [
+      [214, 'Mă aștept ca oamenii să aibă intenții ascunse.'],
+      [244, 'Stau cu garda sus față de oameni.'],
+    ],
+  },
+  ordine: {
+    up: [
+      [40, 'Îmi place să fac ordine.'],
+      [10, 'Îmi place ca lucrurile să fie la locul lor.'],
+    ],
+    down: [
+      [220, 'Îmi las lucrurile pe unde apuc.'],
+      [160, 'Uit des să pun lucrurile la loc.'],
+    ],
+  },
+  disciplina: {
+    up: [
+      [85, 'Mă apuc de treabă imediat.'],
+      [145, 'Duc la capăt ce mi-am propus.'],
+    ],
+    down: [
+      [265, 'Îmi e greu să mă apuc de treabă.'],
+      [205, 'Pierd mult timp degeaba.'],
+    ],
+  },
+  chibzuinta: {
+    up: [
+      [60, 'Îmi aleg cuvintele cu grijă.'],
+      [30, 'Am grijă să nu greșesc.'],
+    ],
+    down: [
+      [270, 'Întâi fac, apoi mă gândesc.'],
+      [210, 'Mă arunc cu capul înainte.'],
+    ],
+  },
+  griji: {
+    up: [
+      [91, 'Mă stresez ușor.'],
+      [1, 'Îmi fac griji pentru tot felul de lucruri.'],
+    ],
+    down: [
+      [181, 'Sunt o persoană relaxată.'],
+      [241, 'Las repede în urmă ce a fost.'],
+    ],
+  },
+  nervi: {
+    up: [
+      [36, 'Mă enervez ușor.'],
+      [126, 'Îmi sare repede țandăra.'],
+    ],
+    down: [
+      [156, 'Rareori mă enervează ceva.'],
+      [246, 'Îmi țin firea și când mă supără ceva.'],
+    ],
+  },
+  presiune: {
+    up: [
+      [56, 'Când se adună multe, simt că nu mai fac față.'],
+      [26, 'Intru ușor în panică.'],
+    ],
+    down: [
+      [176, 'Sub presiune, îmi păstrez calmul.'],
+      [236, 'Mă descurc bine când e greu.'],
+    ],
+  },
+  curiozitate: {
+    up: [
+      [53, 'Îmi place să citesc lucruri care îmi pun mintea la treabă.'],
+      [23, 'Îmi place să rezolv probleme complicate.'],
+    ],
+    down: [
+      [263, 'Discuțiile teoretice mă plictisesc.'],
+      [233, 'Ideile abstracte le înțeleg greu.'],
+    ],
+  },
+  frumos: {
+    up: [
+      [8, 'Cred că arta e importantă.'],
+      [68, 'Văd frumosul în lucruri pe lângă care alții trec.'],
+    ],
+    down: [
+      [218, 'La muzeele de artă mă plictisesc.'],
+      [188, 'Poezia mă lasă rece.'],
+    ],
+  },
+  noutate: {
+    up: [
+      [18, 'Îmi place varietatea mai mult decât rutina.'],
+      [108, 'Îmi place să încep lucruri noi.'],
+    ],
+    down: [
+      [168, 'Schimbările mă deranjează.'],
+      [138, 'Prefer să rămân la ce știu.'],
+    ],
   },
 };
 
-const TRAIT_SEQUENCE: TraitId[] = [
-  'schimbare',
-  'gandire',
-  'oameni',
-  'ritm',
-  'independenta',
-  'sinceritate',
-];
-
 /**
- * Ordinea în care apar combinațiile capăt/parte. O rotim de la o trăsătură la
- * alta, ca să nu vină două întrebări înrudite una după alta.
+ * Rotim trăsăturile și sensul formulării, ca două întrebări înrudite să nu vină
+ * una după alta. Primele 30 formează varianta rapidă, următoarele o completează.
  */
-const CELL_SEQUENCE: [Pole, Side][] = [
-  ['high', 'strength'],
-  ['low', 'pitfall'],
-  ['low', 'strength'],
-  ['high', 'pitfall'],
-];
-
 function buildQuestions(): Question[] {
+  const domains = Object.entries(DOMAIN_FACETS) as [DomainId, FacetId[]][];
   const result: Question[] = [];
-  for (const variant of [0, 1] as const) {
-    for (let round = 0; round < CELL_SEQUENCE.length; round++) {
-      TRAIT_SEQUENCE.forEach((trait, i) => {
-        const [pole, side] = CELL_SEQUENCE[(round + i) % CELL_SEQUENCE.length];
+  for (const variant of [0, 1]) {
+    for (let round = 0; round < 6; round++) {
+      domains.forEach(([domain, facets], i) => {
+        const facet = facets[round % 3];
+        const up = (round + i) % 2 === 0;
+        const [ipip, text] = POOL[facet][up ? 'up' : 'down'][variant];
         result.push({
-          id: `${trait}-${pole}-${side}-${variant + 1}`,
-          trait,
-          pole,
-          side,
+          id: `${facet}-${ipip}`,
+          ipip,
+          domain,
+          facet,
+          reversed: !up,
           rapid: variant === 0,
-          text: POOL[trait][pole][side][variant],
+          text,
         });
       });
     }
@@ -190,7 +213,6 @@ function buildQuestions(): Question[] {
   return result;
 }
 
-/** Primele 24 formează varianta rapidă; următoarele 24 o completează. */
 export const QUESTIONS: Question[] = buildQuestions();
 
 export function getQuestionsForMode(mode: TestMode): Question[] {

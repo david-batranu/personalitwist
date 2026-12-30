@@ -121,7 +121,7 @@ export function LandingView({
             </div>
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-            Nici sfânt, nici ticălos. Cum ești când nu se întâmplă nimic
+            Fără aureolă și fără coarne. Cum ești când nu se întâmplă nimic
             special și ce poți face cu asta chiar de azi.
           </p>
         </div>
@@ -142,7 +142,7 @@ export function LandingView({
             </span>
             <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
               <Clock className="h-3.5 w-3.5" />
-              Poți trece oricând de la una la alta
+              Poți trece oricând de la un test la altul
             </span>
           </div>
 
@@ -160,11 +160,11 @@ export function LandingView({
                 </span>
               </div>
               <div className="mt-1 tabular-nums text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
-                48 de întrebări, cam 6 minute
+                60 de întrebări, cam 7 minute
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Fiecare lucru e întrebat în două feluri, așa că rezultatul e mai
-                aproape de tine.
+                Te întrebăm fiecare lucru de patru ori, în feluri diferite, așa
+                că rezultatul e mai sigur.
               </p>
             </Radio>
 
@@ -181,11 +181,11 @@ export function LandingView({
                 </span>
               </div>
               <div className="mt-1 tabular-nums text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
-                24 de întrebări, cam 3 minute
+                30 de întrebări, cam 3 minute
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Afli esențialul. Dacă te prinde, continui cu celelalte 24 de unde
-                ai rămas.
+                Afli esențialul, dar mai cu aproximație. Dacă te prinde, continui
+                cu celelalte 30 de unde ai rămas.
               </p>
             </Radio>
           </div>
@@ -239,8 +239,9 @@ export function LandingView({
 
       {/* Nota metodologică discretă */}
       <p className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-        Răspunde cum ești de obicei, nu cum ți-ar plăcea să fii. Testul e făcut
-        ca să te pună pe gânduri, nu ca să-ți dea un diagnostic.
+        Răspunde cum ești de obicei, nu cum ți-ar plăcea să fii. Testul măsoară
+        cele cinci trăsături mari din psihologie (Big Five) și te compară cu
+        răspunsurile a peste 117.000 de adulți. Nu e un diagnostic.
       </p>
     </main>
   );

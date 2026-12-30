@@ -46,7 +46,7 @@ export function App() {
     setAnswer,
     resetTest,
     toggleStep,
-    setReflection,
+    setGroup,
     goHome,
     openReport,
   } = useVeritasState();
@@ -140,6 +140,7 @@ export function App() {
                   onStartOwnTest={() => startTest(state.mode)}
                   onExtendTest={() => startTest('complet')}
                   onNavigateTab={navigateTab}
+                  onChangeGroup={setGroup}
                   onPrint={handlePrint}
                   onOpenShare={() => setShareOpen(true)}
                 />
@@ -207,8 +208,6 @@ export function App() {
                   report={report}
                   completedSteps={state.completedSteps}
                   onToggleStep={toggleStep}
-                  reflections={state.reflections}
-                  onChangeReflection={setReflection}
                   onPrint={handlePrint}
                 />
               ) : (
@@ -240,7 +239,6 @@ export function App() {
         <PrintReport
           report={report}
           completedSteps={state.completedSteps}
-          reflections={state.reflections}
         />
       )}
     </div>

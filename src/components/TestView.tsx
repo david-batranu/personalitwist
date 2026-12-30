@@ -130,13 +130,13 @@ export function TestView({
               id="rapid"
               className="cursor-pointer rounded-lg px-3 py-1.5 text-[12px] font-semibold text-slate-600 transition selected:bg-white selected:text-slate-900 selected:shadow-xs selected:ring-1 selected:ring-slate-200/80 dark:text-slate-400 dark:selected:bg-indigo-500/25 dark:selected:text-white dark:selected:ring-indigo-400/50"
             >
-              Rapid (24)
+              Rapid (30)
             </ToggleButton>
             <ToggleButton
               id="complet"
               className="cursor-pointer rounded-lg px-3 py-1.5 text-[12px] font-semibold text-slate-600 transition selected:bg-white selected:text-slate-900 selected:shadow-xs selected:ring-1 selected:ring-slate-200/80 dark:text-slate-400 dark:selected:bg-indigo-500/25 dark:selected:text-white dark:selected:ring-indigo-400/50"
             >
-              Complet (48)
+              Complet (60)
             </ToggleButton>
           </ToggleButtonGroup>
 
@@ -181,7 +181,7 @@ export function TestView({
           <span
             className="text-[13.5px] font-medium text-slate-500 dark:text-slate-400"
           >
-            Cât de tare ți se potrivește?
+            Cât de tare ți se potrivește, dacă te compari cu alții?
           </span>
           <span className="hidden text-[11px] font-medium text-slate-400 sm:inline dark:text-slate-500">
             Merge și din taste: 1–5 și săgeți
@@ -295,8 +295,8 @@ export function TestView({
                 className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left text-[13px] font-semibold text-slate-700 transition hover:text-slate-950 dark:text-slate-200 dark:hover:text-white"
               >
                 <span>
-                  Sari la o întrebare ({answeredCount} din {questions.length}{' '}
-                  au răspuns)
+                  Sari la o întrebare (ai răspuns la {answeredCount} din{' '}
+                  {questions.length})
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
@@ -357,15 +357,14 @@ export function TestView({
                   O iei de la capăt?
                 </Heading>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  Se șterg răspunsurile și bifele de la exerciții. Ce ai scris
-                  la „Trei întrebări doar pentru tine” rămâne.
+                  Se șterg răspunsurile și bifele de la exerciții.
                 </p>
                 <div className="mt-6 flex items-center justify-end gap-2.5">
                   <Button
                     onPress={close}
                     className="h-9 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
-                    Nu, mă răzgândesc
+                    Nu, m-am răzgândit
                   </Button>
                   <Button
                     onPress={() => {

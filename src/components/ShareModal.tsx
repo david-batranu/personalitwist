@@ -13,10 +13,9 @@ import {
   Modal,
   ModalOverlay,
 } from 'react-aria-components';
-import { TRAIT_ORDER } from '../data/traits';
 import { encodeSharePayload } from '../engine/shareCodec';
 import type { ReportResult, TestMode } from '../types/personality';
-import { TraitSlider } from './ui/TraitSlider';
+import { ScaleSlider } from './ui/ScaleSlider';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -62,9 +61,9 @@ export function ShareModal({
 
   const shareUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
-    const encoded = encodeSharePayload(answers, mode);
+    const encoded = encodeSharePayload(answers, mode, report.group);
     return `${window.location.origin}${window.location.pathname}#${encoded}`;
-  }, [answers, mode]);
+  }, [answers, mode, report.group]);
 
   const copyToClipboard = async (
     value: string,
@@ -139,11 +138,8 @@ export function ShareModal({
                 </p>
 
                 <div className="mt-5 space-y-4">
-                  {TRAIT_ORDER.map((id) => (
-                    <TraitSlider
-                      key={id}
-                      trait={report.traits.find((t) => t.id === id)!}
-                    />
+                  {report.domains.map((domain) => (
+                    <ScaleSlider key={domain.id} scale={domain} />
                   ))}
                 </div>
 
@@ -189,9 +185,9 @@ export function ShareModal({
               <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-amber-900 dark:border-amber-500/25 dark:bg-amber-950/30 dark:text-amber-200">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  Cine primește linkul vede rezultatul complet și poate afla și
-                  ce ai răspuns la fiecare întrebare. Ce ai scris la exerciții{' '}
-                  <strong>nu</strong> e în link.
+                  Cine primește linkul vede rezultatul complet, inclusiv cu cine
+                  te-ai comparat, și poate afla și ce ai răspuns la fiecare
+                  întrebare.
                 </span>
               </div>
             </>

@@ -22,8 +22,8 @@ export function PrivacyBadge() {
         offset={8}
         className="z-50 max-w-xs rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[12px] leading-relaxed text-slate-700 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
       >
-        Tot ce răspunzi și tot ce scrii se păstrează doar în browserul tău. Nu
-        trimitem răspunsurile nicăieri și nu-ți cerem cont.
+        Răspunsurile se păstrează doar în browserul tău. Nu le trimitem nicăieri
+        și nu trebuie să-ți faci cont.
       </Tooltip>
     </TooltipTrigger>
   );
