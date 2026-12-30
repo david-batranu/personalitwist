@@ -219,7 +219,7 @@ export function App() {
           </main>
 
           <footer className="border-t border-slate-200/70 py-5 text-center text-[11.5px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-            VERITAS · 100% client-side, fără cont. Instrument de auto-cunoaștere
+            VERITAS · 100% client-side, fără cont. Instrument de autocunoaștere
             și reflecție, nu diagnostic clinic.
           </footer>
         </Tabs>

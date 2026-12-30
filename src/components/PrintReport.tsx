@@ -289,7 +289,7 @@ export function PrintReport({
         )}
 
         <footer className="border-t border-slate-200 pt-2 text-center text-[9.5px] text-slate-500">
-          VERITAS — instrument de reflecție și auto-cunoaștere, 100% local, nu
+          VERITAS — instrument de reflecție și autocunoaștere, 100% local, nu
           reprezintă diagnostic clinic.
         </footer>
       </div>

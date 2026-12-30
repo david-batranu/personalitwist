@@ -316,7 +316,7 @@ export function DeepDiveView({
           {/* Sub-metricile esențiale ale arhetipului */}
           <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#131b29]">
             <h3 className="mb-3.5 text-[12.5px] font-extrabold uppercase tracking-[0.05em] text-slate-700 dark:text-slate-200">
-              Indicatori cheie · {archetype.name}
+              Indicatori-cheie · {archetype.name}
             </h3>
             <div className="space-y-3">
               {computed.metrics.map((metric) => (

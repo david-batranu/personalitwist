@@ -96,7 +96,7 @@ export function LandingView({
                 2. Aspecte negative
               </div>
               <div className="text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
-                Umbre și tipare de auto-sabotaj
+                Umbre și tipare de autosabotaj
               </div>
             </div>
           </div>
@@ -160,10 +160,10 @@ export function LandingView({
                 </span>
               </div>
               <div className="mt-1 tabular-nums text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
-                36 afirmații · ~6 minute
+                36 de afirmații · ~6 minute
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Profil detaliat pe toate cele 6 axe, cu sub-metrici mai precise
+                Profil detaliat pe toate cele 6 axe, cu indicatori mai preciși
                 și verificare încrucișată.
               </p>
             </Radio>
@@ -239,7 +239,7 @@ export function LandingView({
 
       {/* Nota metodologică discretă */}
       <p className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-        VERITAS este un instrument de reflecție și auto-cunoaștere, nu un
+        VERITAS este un instrument de reflecție și autocunoaștere, nu un
         diagnostic clinic. Răspunde după cum reacționezi de obicei, nu după cum
         ai vrea să pari.
       </p>

@@ -15,7 +15,7 @@ export const QUESTIONS: Question[] = [
     axis: 'claritate',
     perspective: 'light',
     rapid: true,
-    context: 'Decizii și rigoare',
+    context: 'Decizii și priorități',
     text: 'În situații confuze, reușesc repede să separ problema reală de detaliile care doar distrag atenția.',
   },
   {
@@ -24,7 +24,7 @@ export const QUESTIONS: Question[] = [
     perspective: 'light',
     rapid: false,
     reverse: true,
-    context: 'Claritate mentală',
+    context: 'Structură și decizii',
     text: 'Când trebuie să iau o decizie importantă, amân de multe ori doar pentru că îmi e greu să îmi structurez gândurile.',
   },
   {
@@ -32,7 +32,7 @@ export const QUESTIONS: Question[] = [
     axis: 'claritate',
     perspective: 'shadow',
     rapid: true,
-    context: 'Perfecționism și critică',
+    context: 'Evaluarea planurilor',
     text: 'Observ mai întâi ce nu funcționează la un plan sau la o persoană, chiar și atunci când intenția este bună.',
   },
   {
@@ -40,7 +40,7 @@ export const QUESTIONS: Question[] = [
     axis: 'claritate',
     perspective: 'shadow',
     rapid: false,
-    context: 'Blocaj prin analiză',
+    context: 'Analiză și acțiune',
     text: 'Pot să analizez atât de mult o decizie încât ajung să pierd momentul potrivit ca să acționez.',
   },
   {
@@ -57,7 +57,7 @@ export const QUESTIONS: Question[] = [
     perspective: 'moderate',
     rapid: false,
     context: 'Gândire aplicată',
-    text: 'Îmi place să verific ideile cu fapte concrete, dar știu că uneori trebuie să merg înainte și cu informații incomplete.',
+    text: 'Îmi place să verific ideile prin fapte concrete, dar știu că uneori trebuie să merg înainte și cu informații incomplete.',
   },
 
   // 2. EMPATIE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
@@ -67,14 +67,14 @@ export const QUESTIONS: Question[] = [
     perspective: 'light',
     rapid: true,
     context: 'Relații și sprijin',
-    text: 'Oamenii apropiați simt că mă pot baza pe mine nu doar ca să ascult, ci și ca să rămân prezent când le este greu.',
+    text: 'Oamenii apropiați simt că se pot baza pe mine nu doar ca să ascult, ci și ca să rămân prezent când le este greu.',
   },
   {
     id: 'q08',
     axis: 'empatie',
     perspective: 'light',
     rapid: false,
-    context: 'Intuiție interpersonală',
+    context: 'Comunicare nonverbală',
     text: 'Observ ușor când cineva spune „sunt bine”, dar tonul sau gesturile arată cu totul altceva.',
   },
   {
@@ -82,7 +82,7 @@ export const QUESTIONS: Question[] = [
     axis: 'empatie',
     perspective: 'shadow',
     rapid: true,
-    context: 'Oboseală relațională',
+    context: 'Reacții în momente grele',
     text: 'Când sunt copleșit, mă retrag emoțional și răspund scurt sau ironic, chiar și cu cei care vor să mă ajute.',
   },
   {
@@ -91,7 +91,7 @@ export const QUESTIONS: Question[] = [
     perspective: 'shadow',
     rapid: false,
     reverse: true,
-    context: 'Limite emoționale',
+    context: 'Limite personale',
     text: 'Îmi este ușor să pun limite ferme fără să mă simt vinovat și fără să acumulez resentimente tăcute.',
   },
   {
@@ -107,7 +107,7 @@ export const QUESTIONS: Question[] = [
     axis: 'empatie',
     perspective: 'moderate',
     rapid: false,
-    context: 'Prezență măsurată',
+    context: 'Prezență în relații',
     text: 'În relații caut un echilibru sincer: să fiu de ajutor, dar să păstrez spațiu și pentru propria mea liniște.',
   },
 
@@ -117,7 +117,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autonomie',
     perspective: 'light',
     rapid: true,
-    context: 'Inițiativă și direcție',
+    context: 'Inițiativă și asumare',
     text: 'Îmi asum ușor responsabilitatea pentru alegerile mele, chiar și atunci când rezultatul nu e cel sperat.',
   },
   {
@@ -125,7 +125,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autonomie',
     perspective: 'light',
     rapid: false,
-    context: 'Stabilitate interioară',
+    context: 'Decizii independente',
     text: 'Nu am nevoie de validarea constantă a grupului ca să susțin o decizie în care cred cu adevărat.',
   },
   {
@@ -133,7 +133,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autonomie',
     perspective: 'shadow',
     rapid: true,
-    context: 'Izolare defensivă',
+    context: 'Muncă și delegare',
     text: 'Prefer să fac lucrurile singur, chiar când obosesc, fiindcă mi se pare că alții nu le-ar face la fel de bine.',
   },
   {
@@ -141,7 +141,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autonomie',
     perspective: 'shadow',
     rapid: false,
-    context: 'Rezistență la vulnerabilitate',
+    context: 'Sprijin și colaborare',
     text: 'Îmi vine greu să cer ajutor la timp; de obicei apelez la cineva abia când situația devine apăsătoare.',
   },
   {
@@ -184,7 +184,7 @@ export const QUESTIONS: Question[] = [
     axis: 'adaptabilitate',
     perspective: 'shadow',
     rapid: true,
-    context: 'Rezistență la schimbare',
+    context: 'Reguli și direcții noi',
     text: 'Mă enervează când trebuie să mă adaptez la reguli sau direcții noi care mi se par făcute pe fugă.',
   },
   {
@@ -192,15 +192,15 @@ export const QUESTIONS: Question[] = [
     axis: 'adaptabilitate',
     perspective: 'shadow',
     rapid: false,
-    context: 'Inconstanță sau rigiditate',
-    text: 'Fie mă agăț prea mult de metodele care mi-au mers deja, fie abandonez un proiect când dispare noutatea.',
+    context: 'Metode de lucru',
+    text: 'Când lucrurile nu ies după metoda mea obișnuită, prefer să forțez varianta cunoscută decât să încerc o abordare nouă.',
   },
   {
     id: 'q23',
     axis: 'adaptabilitate',
     perspective: 'moderate',
     rapid: true,
-    context: 'Ajustare lucidă',
+    context: 'Ajustare în practică',
     text: 'Îmbrățișez schimbarea atunci când îi văd rostul concret, nu doar pentru că toată lumea o laudă.',
   },
   {
@@ -226,7 +226,7 @@ export const QUESTIONS: Question[] = [
     axis: 'intensitate',
     perspective: 'light',
     rapid: false,
-    context: 'Standarde și consecvență',
+    context: 'Implicare și disciplină',
     text: 'Când îmi pasă de ceva, pun inimă și disciplină dincolo de minimul necesar.',
   },
   {
@@ -234,7 +234,7 @@ export const QUESTIONS: Question[] = [
     axis: 'intensitate',
     perspective: 'shadow',
     rapid: true,
-    context: 'Auto-exigență aspră',
+    context: 'Raportarea la greșeli',
     text: 'Sunt mult mai aspru cu propriile greșeli decât aș fi vreodată cu greșelile cuiva drag.',
   },
   {
@@ -242,7 +242,7 @@ export const QUESTIONS: Question[] = [
     axis: 'intensitate',
     perspective: 'shadow',
     rapid: false,
-    context: 'Tensiune și nerăbdare',
+    context: 'Ritm de lucru',
     text: 'Ritmul lent sau lipsa de implicare a celorlalți îmi trezesc rapid frustrare, chiar dacă nu o arăt imediat.',
   },
   {
@@ -250,7 +250,7 @@ export const QUESTIONS: Question[] = [
     axis: 'intensitate',
     perspective: 'moderate',
     rapid: true,
-    context: 'Ritm sustenabil',
+    context: 'Dozarea efortului',
     text: 'Știu că nu pot trăi mereu la turație maximă și îmi ajustez efortul în funcție de cât contează miza.',
   },
   {
@@ -268,7 +268,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autenticitate',
     perspective: 'light',
     rapid: true,
-    context: 'Integritate și curaj',
+    context: 'Sinceritate și principii',
     text: 'Prefer un adevăr spus curat în locul unei politeți goale care doar amână problema.',
   },
   {
@@ -284,7 +284,7 @@ export const QUESTIONS: Question[] = [
     axis: 'autenticitate',
     perspective: 'shadow',
     rapid: true,
-    context: 'Cinism și sarcasm',
+    context: 'Reacții în discuții',
     text: 'Când ceva mi se pare fals sau superficial, folosesc sarcasmul ca scut ca să nu par naiv.',
   },
   {
@@ -293,7 +293,7 @@ export const QUESTIONS: Question[] = [
     perspective: 'shadow',
     rapid: false,
     reverse: true,
-    context: 'Diplomație vs. onestitate',
+    context: 'Comunicare directă',
     text: 'Îmi este ușor să spun direct ce mă deranjează, fără să devin nici tăios, nici excesiv de evaziv.',
   },
   {
@@ -310,7 +310,7 @@ export const QUESTIONS: Question[] = [
     perspective: 'moderate',
     rapid: false,
     context: 'Nuanță socială',
-    text: 'Nu mă consider nici sfânt, nici cinic: știu să joc convențiile sociale când ajută, fără să mă pierd în ele.',
+    text: 'Nu mă consider nici sfânt, nici cinic: știu să respect convențiile sociale când ajută, fără să mă pierd în ele.',
   },
 ];
 

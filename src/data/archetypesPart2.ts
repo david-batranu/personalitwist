@@ -49,7 +49,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
       ],
       deepDive: {
         inMunca:
-          'Datorită ție sistemele funcționează și lunea dimineață, nu doar în prezentări. Ții minte istoricul deciziilor, previi haosul inutil și livrezi calitate constantă fără dramatism.',
+          'Datorită ție sistemele funcționează și lunea dimineață, nu doar în prezentări. Ții minte istoricul deciziilor, previi haosul inutil și oferi calitate constantă fără dramatism.',
         inRelatii:
           'Cei apropiați știu că nu dispari la primul obstacol. Îți exprimi afecțiunea prin prezență constantă, grijă concretă și respectarea cuvântului dat.',
         subPresiune:
@@ -98,7 +98,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         declansatoriStres:
           'Te consumă schimbările bruște, improvizațiile făcute pe genunchi și oamenii care răstoarnă planul stabilit fără să întrebe.',
         mecanismeAparare:
-          'În loc să porți o opoziție deschisă, spui „vedem” și încetinești schimbarea din umbră. Încăpățânarea devine tăcută și greu de negociat.',
+          'În loc să te opui deschis, spui „vedem” și încetinești schimbarea din umbră. Încăpățânarea devine tăcută și greu de negociat.',
       },
     },
     moderate: {
@@ -271,7 +271,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
       chips: [
         'Răceală defensivă',
         'Supraraționalizare',
-        'Auto-suficiență',
+        'Autosuficiență',
         'Distanță în intimitate',
       ],
       narrative:
@@ -302,7 +302,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         cumTeSabotezi:
           'Încercând să înțelegi perfect ce simți înainte să vorbești, pierzi exact clipa în care oamenii aveau nevoie de prezența ta caldă, nu de o analiză precisă.',
         ceNuVreiSaAuzi:
-          'Faptul că o emoție nu e „logică” nu o face ireală — nici pe a celorlalți, nici pe a ta. Răceala constantă nu te face invulnerabil; doar te lasă singur exact când contează.',
+          'Faptul că o emoție nu e „logică” nu o face ireală — nici pe cea a celorlalți, nici pe a ta. Răceala constantă nu te face invulnerabil; doar te lasă singur exact când contează.',
         declansatoriStres:
           'Te obosesc rapid reacțiile teatrale, presiunea de a răspunde emoțional pe loc și conversațiile lipsite de substanță.',
         mecanismeAparare:
@@ -467,7 +467,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         inMunca:
           'Ridici nivelul întregii echipe prin simplul exemplu. Observi micile inconsecvențe care strică rezultatul final și repari fără să aștepți medalii.',
         inRelatii:
-          'Îți pasă profund să nu dezamăgești oamenii dragi. Ești atent, serios cu promisiunile și mereu atent să faci lucrurile cum trebuie.',
+          'Îți pasă profund să nu dezamăgești oamenii dragi. Ești grijuliu, serios cu promisiunile și mereu atent să faci lucrurile cum trebuie.',
         subPresiune:
           'Te aduni în interior și tragi și mai tare. Chiar când energia îți scade, găsești disciplină să duci treaba la bun sfârșit.',
         superputereAscunsa:
@@ -477,7 +477,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
     shadow: {
       subtitle: 'Umbre: ce te sabotează și refuzi să vezi',
       chips: [
-        'Auto-critică severă',
+        'Autocritică severă',
         'Frică de greșeală',
         'Suprasolicitare tăcută',
         'Blocaj la finalizare',
@@ -489,7 +489,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
       metrics: [
         {
           id: 's1',
-          label: 'Auto-presiune constantă',
+          label: 'Presiune interioară constantă',
           weights: { intensitate: 0.6, claritate: 0.25, autonomie: 0.15 },
           perspectiveBias: 'shadow',
         },
@@ -569,7 +569,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         id: 'pt-1',
         title: 'Versiunea „gata” la 85%',
         description:
-          'Stabilește înainte să începi ce înseamnă „suficient de bine” și livrează când ai atins pragul, fără retușuri extra.',
+          'Stabilește înainte să începi ce înseamnă „suficient de bine” și încheie sarcina când ai atins pragul, fără retușuri extra.',
         frequency: 'De 2 ori pe săptămână',
         target: 'shadow',
       },
@@ -578,7 +578,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         title: 'Schimbă tonul criticului interior',
         description:
           'Când greșești, scrie observația exact cum i-ai spune-o unui coleg pe care îl respecți, nu ca pe o sentință.',
-        frequency: 'De câte ori apare auto-critica',
+        frequency: 'De câte ori apare autocritica',
         target: 'shadow',
       },
       {
@@ -673,11 +673,11 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
       ],
       deepDive: {
         inMunca:
-          'Spui ceea ce toți gândesc pe hol dar nimeni nu zice în ședință. Datorită ție problemele cronice ies la lumină cât încă se mai pot repara.',
+          'Spui ceea ce toți gândesc pe hol, dar nimeni nu zice în ședință. Datorită ție problemele cronice ies la lumină cât încă se mai pot repara.',
         inRelatii:
           'Aduci transparență rară. Nu există jocuri ascunse cu tine — cei care apreciază sinceritatea simt o ușurare uriașă în preajma ta.',
         subPresiune:
-          'Nu te pitești în spatele formulelor vagi. Îți asumi poziția clar, îți recunoști și propria parte și împingi lucrurile spre un deznodământ onest.',
+          'Nu te pitești în spatele formulelor vagi. Îți asumi poziția clar, îți recunoști și propria parte de vină și împingi lucrurile spre un deznodământ onest.',
         superputereAscunsa:
           'Poți elibera o încăpere întreagă de o tensiune falsă într-o singură propoziție curată.',
       },
@@ -691,13 +691,13 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         'Polarizare rapidă',
       ],
       narrative:
-        'Când simți falsitate, reacționezi brusc și pui adevărul pe masă fără plasă de siguranță. Poți răni oameni buni nu pentru că vrei răul, ci pentru că uiți că modul și momentul contează la fel de mult ca intenția.',
+        'Când simți falsitate, reacționezi brusc și pui adevărul pe masă fără plasă de siguranță. Poți răni oameni buni nu din răutate, ci pentru că uiți că modul și momentul contează la fel de mult ca intenția.',
       calloutLabel: 'Risc major',
       calloutText: 'Pierderea punților din pricina unui adevăr aruncat prea tare',
       metrics: [
         {
           id: 's1',
-          label: 'Directețe fără filtru',
+          label: 'Franchețe fără filtru',
           weights: { autenticitate: 0.55, empatie: 0.3, intensitate: 0.15 },
           perspectiveBias: 'shadow',
         },
@@ -720,7 +720,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         ceNuVreiSaAuzi:
           'Tactul nu este ipocrizie. A alege momentul și tonul nu înseamnă că te vinzi, ci că îți pasă ca mesajul tău să poată fi chiar auzit.',
         declansatoriStres:
-          'Te aprind rapid jocurile de imagine, dublul standard, lașitatea mascată în politețe și discuțiile care ocolesc elefantul din cameră.',
+          'Te aprind rapid jocurile de imagine, dublul standard, lașitatea mascată în politețe și discuțiile care ocolesc problema evidentă din fața tuturor.',
         mecanismeAparare:
           'Te ascunzi uneori în spatele etichetei „eu sunt pur și simplu direct” ca să nu îți asumi și efectul emoțional pe care tonul tău l-a lăsat în urmă.',
       },
@@ -765,7 +765,7 @@ export const ARCHETYPES_PART_2: ArchetypeDefinition[] = [
         undeFunctioneziCelMaiBine:
           'Într-o echipă sau relație suficient de matură să ducă dialogul onest și unde oamenii apreciază claritatea fără atacuri personale.',
         sfatPragmatic:
-          'Înainte să spui o replică tăioasă, trece-o prin două întrebări: este adevărat și este momentul să ajute? Dacă lipsește a doua, mai așteaptă o oră.',
+          'Înainte să spui o replică tăioasă, trece-o prin două întrebări: este adevărat și îl ajută pe celălalt acum? Dacă lipsește a doua, mai așteaptă o oră.',
       },
     },
     conclusionQuote:

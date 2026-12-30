@@ -162,7 +162,7 @@ export function TestView({
                 <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-200">
                   Întrebarea {safeIndex + 1} din {questions.length}
                   <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">
-                    ({answeredCount} completate)
+                    ({answeredCount === 1 ? '1 completată' : `${answeredCount} completate`})
                   </span>
                 </span>
                 <span className="tabular-nums font-bold text-indigo-600 dark:text-indigo-400">
@@ -271,7 +271,11 @@ export function TestView({
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <div>
               <div className="text-[14px] font-bold text-slate-900 dark:text-white">
-                Ai răspuns la toate cele {questions.length} afirmații.
+                Ai răspuns la toate cele{' '}
+                {questions.length >= 20
+                  ? `${questions.length} de`
+                  : questions.length}{' '}
+                afirmații.
               </div>
               <p className="mt-0.5 text-[12.5px] text-slate-600 dark:text-slate-300">
                 Poți revizui orice răspuns mai jos sau poți deschide acum

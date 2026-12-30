@@ -5,13 +5,13 @@ Aplicație SPA în limba română (React + TypeScript + Vite + React Aria Compon
 Majoritatea testelor online îți arată doar partea luminoasă. **VERITAS** generează trei perspective distincte din același set de răspunsuri:
 
 1. **Aspecte pozitive (Lumini)** — punctele forte reale, ce te ridică și te definește.
-2. **Aspecte negative (Umbre)** — unghiuri moarte, mecanisme de apărare și tipare de auto-sabotaj.
+2. **Aspecte negative (Umbre)** — unghiuri moarte, mecanisme de apărare și tipare de autosabotaj.
 3. **Privire moderată (Echilibru)** — realitatea cotidiană, nuanțată, între extreme.
 
 ## Caracteristici
 
 - **36 de afirmații** (mod complet) sau **18 afirmații** (mod rapid) pe 6 axe, cu itemi inversați.
-- **8 arhetipuri** cu analize detaliate, sub-metrici dinamice, hartă comparativă interactivă (`3 perspective` / `6 axe`), plan de integrare și jurnal de reflecție salvat exclusiv în `localStorage`.
+- **8 arhetipuri** cu analize detaliate, indicatori dinamici, hartă comparativă interactivă (`3 perspective` / `6 axe`), plan de integrare și jurnal de reflecție salvat exclusiv în `localStorage`.
 - **Mod luminos și mod întunecat**, navigare cu tastatura (`1–5` și săgeți), distribuire prin hash URL (`#profil=...`) și export PDF optimizat A4 (`@media print`).
 
 ## Rulare locală
@@ -31,4 +31,4 @@ npm run build    # verificare TypeScript + build de producție în dist/
 - **Versiune Node.js**: `22` (detectată automat din `.nvmrc`)
 - **Fallback SPA**: inclus în `public/_redirects` (`/* /index.html 200`)
 
-> *Notă: VERITAS este un instrument de reflecție și auto-cunoaștere, nu un diagnostic clinic.*
+> *Notă: VERITAS este un instrument de reflecție și autocunoaștere, nu un diagnostic clinic.*

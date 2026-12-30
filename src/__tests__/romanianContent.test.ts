@@ -61,22 +61,28 @@ describe('Calitate și structură conținut în limba română', () => {
     }
   });
 
-  it('nu conține diacritice greșite cu cedilă (ş, ţ, Ş, Ţ) în niciun fișier din src/', () => {
+  it('nu conține diacritice greșite cu cedilă (ş, ţ, Ş, Ţ) sau forme neconforme DOOM3 în src/', () => {
     const srcDir = join(process.cwd(), 'src');
     const files = collectSourceFiles(srcDir).filter(
       (f) => !f.endsWith('romanianContent.test.ts'),
     );
     const badChars = /[\u015F\u0163\u015E\u0162]/g; // ş, ţ, Ş, Ţ
+    const badForms =
+      /\b(auto-sabotaj|auto-cunoaștere|auto-critică|auto-critica|auto-suficiență|auto-neglijare|auto-presiune|auto-exigență|hiper-critic|improvisație)\b/gi;
     const violations: string[] = [];
 
     for (const file of files) {
       const content = readFileSync(file, 'utf8');
-      const matches = content.match(badChars);
-      if (matches) {
-        violations.push(`${file}: ${matches.join(', ')}`);
+      const charMatches = content.match(badChars);
+      if (charMatches) {
+        violations.push(`${file} [cedile]: ${charMatches.join(', ')}`);
+      }
+      const formMatches = content.match(badForms);
+      if (formMatches) {
+        violations.push(`${file} [DOOM3/typo]: ${formMatches.join(', ')}`);
       }
     }
 
-    expect(violations, `Cedile găsite:\n${violations.join('\n')}`).toEqual([]);
+    expect(violations, `Probleme lingvistice găsite:\n${violations.join('\n')}`).toEqual([]);
   });
 });

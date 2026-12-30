@@ -49,7 +49,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
       ],
       deepDive: {
         inMunca:
-          'Te remarci atunci când un proiect este încâlcit și are nevoie de cineva care vede structura din spatele detaliilor. Nu vinzi iluzii și pui întrebările incomode înainte ca greșelile să devină scumpe. Echipele se bazează pe tine fiindcă livrezi luciditate, nu doar entuziasm.',
+          'Te remarci atunci când un proiect este încâlcit și are nevoie de cineva care vede structura din spatele detaliilor. Nu vinzi iluzii și pui întrebările incomode înainte ca greșelile să devină scumpe. Echipele se bazează pe tine fiindcă aduci luciditate, nu doar entuziasm.',
         inRelatii:
           'Iubești și respecți prin fapte, nu prin promisiuni zgomotoase. Chiar dacă nu faci mereu declarații teatrale, ești persoana care apare concret când lucrurile se rup. Cei apropiați știu că sfatul tău vine din grijă reală, nu din dorința de a suna bine.',
         subPresiune:
@@ -67,9 +67,9 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
         'Izolare emoțională',
       ],
       narrative:
-        'Când ești obosit sau rănit, devii hiper-critic și tăios. Ai tendința să vezi fisurile din planurile celorlalți înainte să le apreciezi efortul, apoi te izolezi și respingi ajutorul ca să nu pari vulnerabil, refugiindu-te în ironie.',
+        'Când ești obosit sau rănit, devii hipercritic și tăios. Ai tendința să vezi fisurile din planurile celorlalți înainte să le apreciezi efortul, apoi te izolezi și respingi ajutorul ca să nu pari vulnerabil, refugiindu-te în ironie.',
       calloutLabel: 'Risc major',
-      calloutText: 'Auto-sabotaj prin izolare critică',
+      calloutText: 'Autosabotaj prin izolare critică',
       metrics: [
         {
           id: 's1',
@@ -263,7 +263,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
         subPresiune:
           'Când spiritele se încing, reușești să păstrezi un ton așezat. În loc să adaugi benzină pe foc, cauți nevoia reală din spatele nervilor și readuci discuția la ceva omenesc.',
         superputereAscunsa:
-          'Îți dai seama ce lipsește într-o cameră înainte ca cineva să o spună cu voce tare. Dacă o cuplezi cu limite ferme, sensibilitatea ta devine formă de conducere.',
+          'Îți dai seama ce lipsește într-o cameră înainte ca cineva să o spună cu voce tare. Dacă o cuplezi cu limite ferme, sensibilitatea ta devine o formă de conducere.',
       },
     },
     shadow: {
@@ -272,7 +272,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
         'Evitarea conflictului',
         'Resentimente tăcute',
         'Vinovăție excesivă',
-        'Auto-neglijare',
+        'Autoneglijare',
       ],
       narrative:
         'De dragul armoniei, spui „da” când în interior strângi din dinți. Amâni discuțiile incomode până când oboseala se adună în resentimente tăcute, iar apoi explodezi brusc sau te retragi fără explicații.',
@@ -465,7 +465,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
       ],
       deepDive: {
         inMunca:
-          'Excelența ta se vede în proiectele cu termen scurt și miză mare. Tai din birocrație, vezi rapid ce mișcă acul și nu te ferești să iei decizii nepopulare dacă ele salvează rezultatul.',
+          'Excelența ta se vede în proiectele cu termen scurt și miză mare. Tai din birocrație, vezi rapid ce contează cu adevărat și nu te ferești să iei decizii nepopulare dacă ele salvează rezultatul.',
         inRelatii:
           'Ești protector și generos în acțiuni concrete. Nu pierzi timpul cu politețuri goale; dacă îți pasă de cineva, îi rezolvi problema, îi deschizi o ușă și îi spui sincer ce crezi.',
         subPresiune:
@@ -555,7 +555,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
         compromisulCotidian:
           'Înveți treptat că nu toate bătăliile cer intensitate maximă. Uneori un mesaj scurt, respectuos și calm produce mai mult decât o confruntare frontală.',
         undeFunctioneziCelMaiBine:
-          'Îți priesc mediile competitive dar corecte, cu obiective clare și libertate reală de decizie — și oameni care îți pot spune sincer când sari calul.',
+          'Îți priesc mediile competitive, dar corecte, cu obiective clare și libertate reală de decizie — și oameni care îți pot spune sincer când sari calul.',
         sfatPragmatic:
           'Tratează răbdarea ca pe un avantaj strategic, nu ca pe o slăbiciune. Un om pe care l-ai ascultat până la capăt va trage cot la cot cu tine luni întregi.',
       },
@@ -644,7 +644,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
       chips: [
         'Creativitate vie',
         'Curiozitate curajoasă',
-        'Improvisație rapidă',
+        'Improvizație rapidă',
         'Autenticitate caldă',
       ],
       narrative:
@@ -734,7 +734,7 @@ export const ARCHETYPES_PART_1: ArchetypeDefinition[] = [
         'Balanță între nou și stabil',
       ],
       narrative:
-        'Nu ești nici iresponsabil, nici lipsit de disciplină. Știi foarte bine să livrezi atunci când proiectul are sens și un termen real — ai nevoie doar de puțină structură care să îți protejeze ideile de haos.',
+        'Nu ești nici iresponsabil, nici lipsit de disciplină. Știi foarte bine să duci lucrurile la capăt atunci când proiectul are sens și un termen real — ai nevoie doar de puțină structură care să îți protejeze ideile de haos.',
       calloutLabel: 'Realitate',
       calloutText: 'Libertatea ta devine reală când o ancorezi în câteva obiceiuri',
       metrics: [
