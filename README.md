@@ -23,12 +23,11 @@ npm test         # rulează testele unitare și auditul diacriticelor
 npm run build    # verificare TypeScript + build de producție în dist/
 ```
 
-## Deploy pe Cloudflare Pages
+## Deploy pe Cloudflare (Workers / Pages)
 
-- **Framework preset**: `Vite`
 - **Build command**: `npm run build`
 - **Build output directory**: `dist`
 - **Versiune Node.js**: `22` (detectată automat din `.nvmrc`)
-- **Fallback SPA**: inclus în `public/_redirects` (`/* /index.html 200`)
+- **Configurație SPA**: `wrangler.jsonc` (`not_found_handling: "single-page-application"`)
 
 > *Notă: VERITAS este un instrument de reflecție și autocunoaștere, nu un diagnostic clinic.*
