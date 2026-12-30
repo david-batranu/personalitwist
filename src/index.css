@@ -75,6 +75,14 @@
     print-color-adjust: exact !important;
   }
 
+  body {
+    overflow: visible;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
   .print-hidden {
     display: none !important;
   }

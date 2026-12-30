@@ -1,319 +1,198 @@
-import type { Question } from '../types/personality';
+import type { Pole, Question, Side, TestMode, TraitId } from '../types/personality';
 
 export const LIKERT_OPTIONS = [
-  { value: 1, label: 'Dezacord total', shortLabel: '1' },
-  { value: 2, label: 'Dezacord parțial', shortLabel: '2' },
-  { value: 3, label: 'Neutru', shortLabel: '3' },
-  { value: 4, label: 'Acord parțial', shortLabel: '4' },
-  { value: 5, label: 'Acord total', shortLabel: '5' },
+  { value: 1, label: 'Deloc' },
+  { value: 2, label: 'Mai degrabă nu' },
+  { value: 3, label: 'Depinde' },
+  { value: 4, label: 'Mai degrabă da' },
+  { value: 5, label: 'Exact eu' },
 ] as const;
 
-export const QUESTIONS: Question[] = [
-  // 1. CLARITATE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q01',
-    axis: 'claritate',
-    perspective: 'light',
-    rapid: true,
-    context: 'Decizii și priorități',
-    text: 'În situații confuze, reușesc repede să separ problema reală de detaliile care doar distrag atenția.',
+/**
+ * Reguli pentru întrebări: o singură idee, o situație concretă, cuvinte de zi
+ * cu zi, fără forme care presupun genul celui care răspunde.
+ *
+ * Fiecare trăsătură are 8 întrebări: 2 capete × (2 calități + 2 cusururi).
+ * Prima din fiecare pereche intră și în varianta rapidă.
+ */
+const POOL: Record<TraitId, Record<Pole, Record<Side, [string, string]>>> = {
+  gandire: {
+    high: {
+      strength: [
+        'Înainte să mă apuc de ceva, mă gândesc ce ar putea merge prost.',
+        'Când cumpăr ceva mai scump, citesc și compar până mă lămuresc.',
+      ],
+      pitfall: [
+        'Am pierdut ocazii bune pentru că m-am gândit prea mult.',
+        'După ce iau o decizie, tot mă întreb dacă nu era mai bună cealaltă.',
+      ],
+    },
+    low: {
+      strength: [
+        'Mă hotărăsc repede, fără să mă chinui.',
+        'Am încredere în prima mea impresie.',
+      ],
+      pitfall: [
+        'Mă bag în câte ceva și abia apoi îmi dau seama ce presupune.',
+        'Cumpăr lucruri din impuls și după aceea îmi pare rău.',
+      ],
+    },
   },
-  {
-    id: 'q02',
-    axis: 'claritate',
-    perspective: 'light',
-    rapid: false,
-    reverse: true,
-    context: 'Structură și decizii',
-    text: 'Când trebuie să iau o decizie importantă, amân de multe ori doar pentru că îmi e greu să îmi structurez gândurile.',
+  oameni: {
+    high: {
+      strength: [
+        'Când le e greu, prietenii pe mine mă sună.',
+        'Îmi dau seama când cineva zice „sunt bine” și, de fapt, nu e.',
+      ],
+      pitfall: [
+        'Zic „da” când, de fapt, aș vrea să zic „nu”.',
+        'Mă ocup de problemele altora și le las pe ale mele la urmă.',
+      ],
+    },
+    low: {
+      strength: [
+        'Pot să ascult o problemă grea fără să o iau cu mine acasă.',
+        'Judec o situație la rece, chiar dacă țin la oamenii implicați.',
+      ],
+      pitfall: [
+        'Țin la oameni, dar le spun rar lucrul ăsta.',
+        'Mi s-a zis că par rece sau greu de citit.',
+      ],
+    },
   },
-  {
-    id: 'q03',
-    axis: 'claritate',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Evaluarea planurilor',
-    text: 'Observ mai întâi ce nu funcționează la un plan sau la o persoană, chiar și atunci când intenția este bună.',
+  independenta: {
+    high: {
+      strength: [
+        'Când se strică ceva, întâi încerc să rezolv pe cont propriu.',
+        'Dacă eu cred într-o decizie, mă țin de ea și când ceilalți strâmbă din nas.',
+      ],
+      pitfall: [
+        'Cer ajutor abia când nu mai am încotro.',
+        'Mai bine fac eu decât să las pe altcineva și să iasă altfel decât vreau.',
+      ],
+    },
+    low: {
+      strength: [
+        'Înainte de o decizie importantă, cer părerea cuiva.',
+        'Îmi iese treaba mai bine când lucrez împreună cu cineva.',
+      ],
+      pitfall: [
+        'Când cineva nu e de acord cu mine, încep să cred că greșesc eu.',
+        'Îmi e greu să mă hotărăsc până nu-mi zice cineva că e bine.',
+      ],
+    },
   },
-  {
-    id: 'q04',
-    axis: 'claritate',
-    perspective: 'shadow',
-    rapid: false,
-    context: 'Analiză și acțiune',
-    text: 'Pot să analizez atât de mult o decizie încât ajung să pierd momentul potrivit ca să acționez.',
+  schimbare: {
+    high: {
+      strength: [
+        'Când se strică planul în ultima clipă, găsesc repede altă variantă.',
+        'Îmi place să încerc lucruri pe care nu le-am mai făcut.',
+      ],
+      pitfall: [
+        'Încep multe lucruri și termin puține.',
+        'Mă plictisesc repede și de lucruri care la început îmi plăceau mult.',
+      ],
+    },
+    low: {
+      strength: [
+        'Dacă am zis că vin la șapte, la șapte sunt acolo.',
+        'Mă țin de un obicei bun luni sau chiar ani la rând.',
+      ],
+      pitfall: [
+        'O schimbare de ultim moment îmi strică toată ziua.',
+        'Rămân la ce știu, chiar și când nu mai merge prea bine.',
+      ],
+    },
   },
-  {
-    id: 'q05',
-    axis: 'claritate',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Pragmatism cotidian',
-    text: 'Accept o soluție suficient de bună atunci când timpul sau resursele nu justifică perfecțiunea.',
+  ritm: {
+    high: {
+      strength: [
+        'Dacă îmi pasă de ceva, fac mai mult decât mi se cere.',
+        'Când se îngroașă gluma, mă adun și duc treaba până la capăt.',
+      ],
+      pitfall: [
+        'Mă cert zile întregi pentru greșeli pe care altcuiva i le-aș ierta pe loc.',
+        'Când stau degeaba, mă apucă vinovăția.',
+      ],
+    },
+    low: {
+      strength: [
+        'Pot să iau o pauză fără să mă gândesc la ce am de făcut.',
+        'Nu mă agit pentru lucruri mărunte.',
+      ],
+      pitfall: [
+        'Las lucrurile pe ultima sută de metri.',
+        'Dacă nu mă zorește nimeni, amân.',
+      ],
+    },
   },
-  {
-    id: 'q06',
-    axis: 'claritate',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Gândire aplicată',
-    text: 'Îmi place să verific ideile prin fapte concrete, dar știu că uneori trebuie să merg înainte și cu informații incomplete.',
+  sinceritate: {
+    high: {
+      strength: [
+        'Când mă deranjează ceva, spun.',
+        'Zic și lucrul pe care toți îl gândesc, dar nu-l spune nimeni.',
+      ],
+      pitfall: [
+        'Am rănit oameni pentru că am spus lucrurile prea dur.',
+        'Când nu sunt de acord cu cineva, îmi scapă câte o ironie.',
+      ],
+    },
+    low: {
+      strength: [
+        'Dacă am de spus ceva greu, aștept momentul potrivit.',
+        'Reușesc să spun un lucru neplăcut fără să se supere omul.',
+      ],
+      pitfall: [
+        'Când mă supără cineva, tac și aștept să-și dea seama.',
+        'Ca să nu iasă scandal, zic că e în regulă și când nu e.',
+      ],
+    },
   },
+};
 
-  // 2. EMPATIE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q07',
-    axis: 'empatie',
-    perspective: 'light',
-    rapid: true,
-    context: 'Relații și sprijin',
-    text: 'Oamenii apropiați simt că se pot baza pe mine nu doar ca să ascult, ci și ca să rămân prezent când le este greu.',
-  },
-  {
-    id: 'q08',
-    axis: 'empatie',
-    perspective: 'light',
-    rapid: false,
-    context: 'Comunicare nonverbală',
-    text: 'Observ ușor când cineva spune „sunt bine”, dar tonul sau gesturile arată cu totul altceva.',
-  },
-  {
-    id: 'q09',
-    axis: 'empatie',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Reacții în momente grele',
-    text: 'Când sunt copleșit, mă retrag emoțional și răspund scurt sau ironic, chiar și cu cei care vor să mă ajute.',
-  },
-  {
-    id: 'q10',
-    axis: 'empatie',
-    perspective: 'shadow',
-    rapid: false,
-    reverse: true,
-    context: 'Limite personale',
-    text: 'Îmi este ușor să pun limite ferme fără să mă simt vinovat și fără să acumulez resentimente tăcute.',
-  },
-  {
-    id: 'q11',
-    axis: 'empatie',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Echilibru relațional',
-    text: 'Pot să înțeleg punctul de vedere al altcuiva fără să fiu obligat să îl aprob sau să îi rezolv problema.',
-  },
-  {
-    id: 'q12',
-    axis: 'empatie',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Prezență în relații',
-    text: 'În relații caut un echilibru sincer: să fiu de ajutor, dar să păstrez spațiu și pentru propria mea liniște.',
-  },
-
-  // 3. AUTONOMIE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q13',
-    axis: 'autonomie',
-    perspective: 'light',
-    rapid: true,
-    context: 'Inițiativă și asumare',
-    text: 'Îmi asum ușor responsabilitatea pentru alegerile mele, chiar și atunci când rezultatul nu e cel sperat.',
-  },
-  {
-    id: 'q14',
-    axis: 'autonomie',
-    perspective: 'light',
-    rapid: false,
-    context: 'Decizii independente',
-    text: 'Nu am nevoie de validarea constantă a grupului ca să susțin o decizie în care cred cu adevărat.',
-  },
-  {
-    id: 'q15',
-    axis: 'autonomie',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Muncă și delegare',
-    text: 'Prefer să fac lucrurile singur, chiar când obosesc, fiindcă mi se pare că alții nu le-ar face la fel de bine.',
-  },
-  {
-    id: 'q16',
-    axis: 'autonomie',
-    perspective: 'shadow',
-    rapid: false,
-    context: 'Sprijin și colaborare',
-    text: 'Îmi vine greu să cer ajutor la timp; de obicei apelez la cineva abia când situația devine apăsătoare.',
-  },
-  {
-    id: 'q17',
-    axis: 'autonomie',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Colaborare matură',
-    text: 'Îmi prețuiesc independența, dar recunosc valoarea unei perspective din afară când miza este mare.',
-  },
-  {
-    id: 'q18',
-    axis: 'autonomie',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Negociere și control',
-    text: 'Pot să cedez controlul în detaliile mici dacă păstrez claritatea asupra direcției principale.',
-  },
-
-  // 4. ADAPTABILITATE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q19',
-    axis: 'adaptabilitate',
-    perspective: 'light',
-    rapid: true,
-    context: 'Schimbare și imprevizibil',
-    text: 'Când un plan se strică brusc, reușesc să îmi păstrez calmul și să caut repede o alternativă practică.',
-  },
-  {
-    id: 'q20',
-    axis: 'adaptabilitate',
-    perspective: 'light',
-    rapid: false,
-    reverse: true,
-    context: 'Deschidere către nou',
-    text: 'O schimbare neanunțată îmi consumă toată energia și mă blochează chiar și atunci când e minoră.',
-  },
-  {
-    id: 'q21',
-    axis: 'adaptabilitate',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Reguli și direcții noi',
-    text: 'Mă enervează când trebuie să mă adaptez la reguli sau direcții noi care mi se par făcute pe fugă.',
-  },
-  {
-    id: 'q22',
-    axis: 'adaptabilitate',
-    perspective: 'shadow',
-    rapid: false,
-    context: 'Metode de lucru',
-    text: 'Când lucrurile nu ies după metoda mea obișnuită, prefer să forțez varianta cunoscută decât să încerc o abordare nouă.',
-  },
-  {
-    id: 'q23',
-    axis: 'adaptabilitate',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Ajustare în practică',
-    text: 'Îmbrățișez schimbarea atunci când îi văd rostul concret, nu doar pentru că toată lumea o laudă.',
-  },
-  {
-    id: 'q24',
-    axis: 'adaptabilitate',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Stabilitate în mișcare',
-    text: 'Pot să fac compromisuri de etapă ca să mențin lucrurile funcționale fără să îmi pierd principiile.',
-  },
-
-  // 5. INTENSITATE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q25',
-    axis: 'intensitate',
-    perspective: 'light',
-    rapid: true,
-    context: 'Reacția sub presiune',
-    text: 'În momente de criză, am o rezervă surprinzătoare de energie și reușesc să duc lucrurile până la capăt.',
-  },
-  {
-    id: 'q26',
-    axis: 'intensitate',
-    perspective: 'light',
-    rapid: false,
-    context: 'Implicare și disciplină',
-    text: 'Când îmi pasă de ceva, pun inimă și disciplină dincolo de minimul necesar.',
-  },
-  {
-    id: 'q27',
-    axis: 'intensitate',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Raportarea la greșeli',
-    text: 'Sunt mult mai aspru cu propriile greșeli decât aș fi vreodată cu greșelile cuiva drag.',
-  },
-  {
-    id: 'q28',
-    axis: 'intensitate',
-    perspective: 'shadow',
-    rapid: false,
-    context: 'Ritm de lucru',
-    text: 'Ritmul lent sau lipsa de implicare a celorlalți îmi trezesc rapid frustrare, chiar dacă nu o arăt imediat.',
-  },
-  {
-    id: 'q29',
-    axis: 'intensitate',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Dozarea efortului',
-    text: 'Știu că nu pot trăi mereu la turație maximă și îmi ajustez efortul în funcție de cât contează miza.',
-  },
-  {
-    id: 'q30',
-    axis: 'intensitate',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Recuperare conștientă',
-    text: 'Când simt că am împins prea tare, pot să încetinesc fără să simt că am eșuat.',
-  },
-
-  // 6. AUTENTICITATE (6 întrebări: 2 light, 2 shadow, 2 moderate; 3 rapid)
-  {
-    id: 'q31',
-    axis: 'autenticitate',
-    perspective: 'light',
-    rapid: true,
-    context: 'Sinceritate și principii',
-    text: 'Prefer un adevăr spus curat în locul unei politeți goale care doar amână problema.',
-  },
-  {
-    id: 'q32',
-    axis: 'autenticitate',
-    perspective: 'light',
-    rapid: false,
-    context: 'Coerență morală',
-    text: 'Rămân corect față de principiile mele chiar și atunci când nimeni nu verifică ce am făcut.',
-  },
-  {
-    id: 'q33',
-    axis: 'autenticitate',
-    perspective: 'shadow',
-    rapid: true,
-    context: 'Reacții în discuții',
-    text: 'Când ceva mi se pare fals sau superficial, folosesc sarcasmul ca scut ca să nu par naiv.',
-  },
-  {
-    id: 'q34',
-    axis: 'autenticitate',
-    perspective: 'shadow',
-    rapid: false,
-    reverse: true,
-    context: 'Comunicare directă',
-    text: 'Îmi este ușor să spun direct ce mă deranjează, fără să devin nici tăios, nici excesiv de evaziv.',
-  },
-  {
-    id: 'q35',
-    axis: 'autenticitate',
-    perspective: 'moderate',
-    rapid: true,
-    context: 'Viața de zi cu zi',
-    text: 'În viața de zi cu zi, aleg momentul și tonul potrivit când spun ceva greu, nu arunc adevărul oricum.',
-  },
-  {
-    id: 'q36',
-    axis: 'autenticitate',
-    perspective: 'moderate',
-    rapid: false,
-    context: 'Nuanță socială',
-    text: 'Nu mă consider nici sfânt, nici cinic: știu să respect convențiile sociale când ajută, fără să mă pierd în ele.',
-  },
+const TRAIT_SEQUENCE: TraitId[] = [
+  'schimbare',
+  'gandire',
+  'oameni',
+  'ritm',
+  'independenta',
+  'sinceritate',
 ];
 
-export function getQuestionsForMode(mode: 'rapid' | 'complet'): Question[] {
+/**
+ * Ordinea în care apar combinațiile capăt/parte. O rotim de la o trăsătură la
+ * alta, ca să nu vină două întrebări înrudite una după alta.
+ */
+const CELL_SEQUENCE: [Pole, Side][] = [
+  ['high', 'strength'],
+  ['low', 'pitfall'],
+  ['low', 'strength'],
+  ['high', 'pitfall'],
+];
+
+function buildQuestions(): Question[] {
+  const result: Question[] = [];
+  for (const variant of [0, 1] as const) {
+    for (let round = 0; round < CELL_SEQUENCE.length; round++) {
+      TRAIT_SEQUENCE.forEach((trait, i) => {
+        const [pole, side] = CELL_SEQUENCE[(round + i) % CELL_SEQUENCE.length];
+        result.push({
+          id: `${trait}-${pole}-${side}-${variant + 1}`,
+          trait,
+          pole,
+          side,
+          rapid: variant === 0,
+          text: POOL[trait][pole][side][variant],
+        });
+      });
+    }
+  }
+  return result;
+}
+
+/** Primele 24 formează varianta rapidă; următoarele 24 o completează. */
+export const QUESTIONS: Question[] = buildQuestions();
+
+export function getQuestionsForMode(mode: TestMode): Question[] {
   return mode === 'rapid' ? QUESTIONS.filter((q) => q.rapid) : QUESTIONS;
 }

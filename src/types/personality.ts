@@ -1,10 +1,16 @@
-export type AxisId =
-  | 'claritate'
-  | 'empatie'
-  | 'autonomie'
-  | 'adaptabilitate'
-  | 'intensitate'
-  | 'autenticitate';
+export type TraitId =
+  | 'gandire'
+  | 'oameni'
+  | 'independenta'
+  | 'schimbare'
+  | 'ritm'
+  | 'sinceritate';
+
+/** Fiecare trăsătură are două capete, niciunul „bun” sau „rău” în sine. */
+export type Pole = 'low' | 'high';
+
+/** Fiecare capăt are o parte care ajută și una care încurcă. */
+export type Side = 'strength' | 'pitfall';
 
 export type PerspectiveKind = 'light' | 'shadow' | 'moderate';
 
@@ -22,116 +28,105 @@ export type AppTab =
 
 export type ArchetypeId =
   | 'arhitectul-sceptic'
-  | 'mediatorul-obosit'
-  | 'strategul-neimblanzit'
+  | 'strategul-grabit'
+  | 'numarul-de-urgenta'
+  | 'observatorul-din-colt'
+  | 'omul-orchestra'
+  | 'coechipierul-de-nadejde'
   | 'exploratorul-nelinistit'
   | 'paznicul-linistii'
-  | 'lucidul-distant'
-  | 'perfectionistul-tacut'
-  | 'catalizatorul-sincer';
+  | 'perfectionistul-nedormit'
+  | 'motanul-de-pe-calorifer'
+  | 'sincerul-de-serviciu'
+  | 'mediatorul-obosit'
+  | 'cameleonul';
 
-export interface AxisMeta {
-  id: AxisId;
+export interface TraitMeta {
+  id: TraitId;
   label: string;
-  shortLabel: string;
-  lightLabel: string;
-  shadowLabel: string;
-  moderateLabel: string;
-  description: string;
+  /** Numele celor două capete, afișate la marginile barei. */
+  poles: Record<Pole, string>;
+  /** Cum arată trăsătura zi de zi, după locul în care te așezi. */
+  everyday: Record<Pole | 'middle', string>;
 }
 
 export interface Question {
   id: string;
-  axis: AxisId;
-  perspective: PerspectiveKind;
+  trait: TraitId;
+  pole: Pole;
+  side: Side;
+  /** Face parte și din varianta rapidă. */
   rapid: boolean;
-  reverse?: boolean;
   text: string;
-  context: string;
 }
 
-export interface MetricDefinition {
-  id: string;
-  label: string;
-  weights: Partial<Record<AxisId, number>>;
-  perspectiveBias: PerspectiveKind;
-}
-
-export interface ComputedMetric {
-  id: string;
-  label: string;
-  value: number;
-}
-
-export interface LightDeepDive {
-  inMunca: string;
-  inRelatii: string;
-  subPresiune: string;
-  superputereAscunsa: string;
-}
-
-export interface ShadowDeepDive {
-  cumTeSabotezi: string;
-  ceNuVreiSaAuzi: string;
-  declansatoriStres: string;
-  mecanismeAparare: string;
-}
-
-export interface ModerateDeepDive {
-  paradoxulTau: string;
-  compromisulCotidian: string;
-  undeFunctioneziCelMaiBine: string;
-  sfatPragmatic: string;
-}
-
-export interface PerspectiveContent<TDeepDive> {
-  subtitle: string;
-  chips: [string, string, string, string];
-  narrative: string;
-  calloutLabel: string;
-  calloutText: string;
-  metrics: [MetricDefinition, MetricDefinition, MetricDefinition];
-  deepDive: TDeepDive;
-}
-
-export interface IntegrationStep {
-  id: string;
+export interface ActionStep {
   title: string;
   description: string;
   frequency: string;
-  target: PerspectiveKind;
 }
 
 export interface ReflectionPrompt {
-  id: string;
   question: string;
   hint: string;
 }
 
-export interface ArchetypeDefinition {
-  id: ArchetypeId;
-  name: string;
-  tagline: string;
-  shortSummary: string;
-  axisProfile: Record<AxisId, number>;
-  light: PerspectiveContent<LightDeepDive>;
-  shadow: PerspectiveContent<ShadowDeepDive>;
-  moderate: PerspectiveContent<ModerateDeepDive>;
-  conclusionQuote: string;
-  conclusionPersonal: string;
-  integrationSteps: IntegrationStep[];
-  reflectionPrompts: ReflectionPrompt[];
+export interface StrengthContent {
+  title: string;
+  text: string;
 }
 
-export interface ComputedPerspective {
+export interface PitfallContent extends StrengthContent {
+  step: ActionStep;
+  prompt: ReflectionPrompt;
+}
+
+export interface ArchetypeDefinition {
+  id: ArchetypeId;
+  /** Trăsătura pe care o descrie; `null` = nicio trăsătură nu iese în evidență. */
+  trait: TraitId | null;
+  pole: Pole | null;
+  name: string;
+  tagline: string;
+  intro: string;
+  quote: string;
+  closing: string;
+}
+
+/** Răspunsul concret pe care se sprijină o afirmație din rezultat. */
+export interface Evidence {
+  question: string;
+  answer: string;
+}
+
+export interface Insight {
+  /** Stabil între sesiuni, ex. `gandire-high`. */
+  id: string;
+  trait: TraitId;
+  pole: Pole;
+  title: string;
+  text: string;
+  /** Cât de mult te-ai regăsit în întrebările despre asta, 0..100. */
   score: number;
-  badge: string;
-  subtitle: string;
-  chips: [string, string, string, string];
-  narrative: string;
-  calloutLabel: string;
-  calloutText: string;
-  metrics: [ComputedMetric, ComputedMetric, ComputedMetric];
+  level: string;
+  evidence: Evidence[];
+}
+
+export interface PitfallInsight extends Insight {
+  step: ActionStep;
+  prompt: ReflectionPrompt;
+}
+
+export interface TraitResult {
+  id: TraitId;
+  /** -100 = complet la capătul din stânga, 100 = complet la cel din dreapta. */
+  position: number;
+  lean: Pole | 'middle';
+  /** Cât la sută spre capătul `high`; restul e spre `low`. */
+  percentHigh: number;
+  /** „La mijloc”, „Mai degrabă aproape”, „Clar pe șleau”. */
+  verdict: string;
+  text: string;
 }
 
 export interface ReportResult {
@@ -139,18 +134,16 @@ export interface ReportResult {
   answeredCount: number;
   totalQuestions: number;
   archetype: ArchetypeDefinition;
-  secondaryArchetype: ArchetypeDefinition;
-  archetypeMatch: number;
-  axisScores: Record<AxisId, number>;
-  perspectiveAxisScores: Record<PerspectiveKind, Record<AxisId, number>>;
-  light: ComputedPerspective;
-  shadow: ComputedPerspective;
-  moderate: ComputedPerspective;
-  lightScore: number;
-  shadowScore: number;
-  moderateScore: number;
-  balanceIndex: number;
-  polarizationIndex: number;
+  /** Personajul celei de-a doua trăsături, dacă se vede și ea clar. */
+  secondaryArchetype: ArchetypeDefinition | null;
+  /** Câte o calitate per trăsătură, ordonate de la cea mai evidentă. */
+  strengths: Insight[];
+  /** Câte un cusur per trăsătură, ordonate de la cel mai evident. */
+  pitfalls: PitfallInsight[];
+  /** Cele 6 trăsături, ordonate după cât de departe ești de mijloc. */
+  traits: TraitResult[];
+  /** Avertismente sincere despre felul în care ai răspuns. */
+  notes: string[];
 }
 
 export interface StoredState {

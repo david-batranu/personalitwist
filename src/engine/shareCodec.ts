@@ -1,26 +1,26 @@
-import { QUESTIONS, getQuestionsForMode } from '../data/questions';
+import { getQuestionsForMode } from '../data/questions';
 import type { TestMode } from '../types/personality';
 
-const PREFIX = 'profil=v1.';
+const PREFIX = 'profil=v2.';
 
 /**
- * Codifică răspunsurile într-un string compact URL-safe (`#profil=v1.c.4532...`).
- * Fiecare întrebare ocupă o singură cifră (1..5), iar '0' marchează lipsa răspunsului.
+ * Codifică răspunsurile într-un text scurt, bun de pus în URL
+ * (`#profil=v2.c.4532...`). Fiecare întrebare ocupă o cifră (1..5), iar 0
+ * înseamnă „fără răspuns”.
  */
 export function encodeSharePayload(
   answers: Record<string, number>,
   mode: TestMode,
 ): string {
-  const modeChar = mode === 'rapid' ? 'r' : 'c';
-  const digits = QUESTIONS.map((q) => {
-    const val = answers[q.id];
-    if (typeof val === 'number' && val >= 1 && val <= 5) {
-      return String(Math.round(val));
-    }
-    return '0';
-  }).join('');
-
-  return `${PREFIX}${modeChar}.${digits}`;
+  const digits = getQuestionsForMode(mode)
+    .map((q) => {
+      const val = answers[q.id];
+      return typeof val === 'number' && val >= 1 && val <= 5
+        ? String(Math.round(val))
+        : '0';
+    })
+    .join('');
+  return `${PREFIX}${mode === 'rapid' ? 'r' : 'c'}.${digits}`;
 }
 
 export interface DecodedSharePayload {
@@ -28,42 +28,17 @@ export interface DecodedSharePayload {
   answers: Record<string, number>;
 }
 
-/**
- * Decodează hash-ul URL generat de `encodeSharePayload`.
- * Returnează `null` dacă formatul este invalid sau nu conține suficiente răspunsuri.
- */
+/** Întoarce `null` dacă linkul e greșit sau îi lipsesc răspunsuri. */
 export function decodeSharePayload(hash: string): DecodedSharePayload | null {
-  const cleaned = hash.replace(/^#/, '');
-  if (!cleaned.startsWith(PREFIX)) return null;
+  const match = /^#?profil=v2\.([rc])\.([1-5]+)$/.exec(hash);
+  if (!match) return null;
 
-  const rest = cleaned.slice(PREFIX.length);
-  const parts = rest.split('.');
-  if (parts.length !== 2) return null;
+  const mode: TestMode = match[1] === 'r' ? 'rapid' : 'complet';
+  const questions = getQuestionsForMode(mode);
+  if (match[2].length !== questions.length) return null;
 
-  const [modeChar, digits] = parts;
-  if (modeChar !== 'r' && modeChar !== 'c') return null;
-  if (digits.length !== QUESTIONS.length || !/^[0-5]+$/.test(digits)) {
-    return null;
-  }
-
-  const mode: TestMode = modeChar === 'r' ? 'rapid' : 'complet';
-  const answers: Record<string, number> = {};
-
-  for (let i = 0; i < QUESTIONS.length; i++) {
-    const val = Number(digits[i]);
-    if (val >= 1 && val <= 5) {
-      answers[QUESTIONS[i].id] = val;
-    }
-  }
-
-  const required = getQuestionsForMode(mode);
-  const answeredRequired = required.filter(
-    (q) => typeof answers[q.id] === 'number',
-  ).length;
-
-  if (answeredRequired < required.length) {
-    return null;
-  }
-
+  const answers = Object.fromEntries(
+    questions.map((q, i) => [q.id, Number(match[2][i])]),
+  );
   return { mode, answers };
 }

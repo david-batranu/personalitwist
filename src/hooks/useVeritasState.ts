@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DEMO_ANSWERS } from '../data/archetypes';
+import { DEMO_ANSWERS } from '../data/demo';
 import { getQuestionsForMode } from '../data/questions';
 import { computeReport } from '../engine/scoring';
 import { decodeSharePayload } from '../engine/shareCodec';
@@ -11,7 +11,7 @@ import type {
   ThemeMode,
 } from '../types/personality';
 
-const STORAGE_KEY = 'veritas_state_v1';
+const STORAGE_KEY = 'veritas_state_v2';
 
 export type ScreenMode = 'landing' | 'dashboard';
 
@@ -104,9 +104,7 @@ export function useVeritasState() {
   const [screen, setScreen] = useState<ScreenMode>(() =>
     initialShared ? 'dashboard' : 'landing',
   );
-  const [activeTab, setActiveTab] = useState<AppTab>(() =>
-    initialShared ? 'rezumat' : 'rezumat',
-  );
+  const [activeTab, setActiveTab] = useState<AppTab>('rezumat');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
 
   // Sincronizează clasa .dark pe documentElement

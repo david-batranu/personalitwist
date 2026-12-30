@@ -9,7 +9,7 @@ import {
   TabList,
   ToggleButton,
 } from 'react-aria-components';
-import type { AppTab, TestMode, ThemeMode } from '../types/personality';
+import type { AppTab, ThemeMode } from '../types/personality';
 import { PrivacyBadge } from './ui/PrivacyBadge';
 import { VeritasLogo } from './ui/VeritasLogo';
 
@@ -17,7 +17,6 @@ interface HeaderProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   showTabs: boolean;
-  mode: TestMode;
   answeredCount: number;
   totalQuestions: number;
   hasReport: boolean;
@@ -31,7 +30,6 @@ export function Header({
   theme,
   onToggleTheme,
   showTabs,
-  mode,
   answeredCount,
   totalQuestions,
   hasReport,
@@ -41,18 +39,16 @@ export function Header({
   isSharedView,
 }: HeaderProps) {
   const testTabLabel = isSharedView
-    ? `Test (${totalQuestions})`
-    : mode === 'rapid'
-      ? `Test rapid (${answeredCount}/${totalQuestions})`
-      : `Test complet (${answeredCount}/${totalQuestions})`;
+    ? 'Test'
+    : `Test (${answeredCount}/${totalQuestions})`;
 
   const tabs: { id: AppTab; label: string; requiresReport?: boolean }[] = [
-    { id: 'rezumat', label: 'Rezumat profil', requiresReport: true },
+    { id: 'rezumat', label: 'Rezultatul', requiresReport: true },
     { id: 'test', label: testTabLabel },
-    { id: 'lumini', label: 'Analiză lumini', requiresReport: true },
-    { id: 'umbre', label: 'Analiză umbre', requiresReport: true },
+    { id: 'lumini', label: 'Ce ai bun', requiresReport: true },
+    { id: 'umbre', label: 'Ce te încurcă', requiresReport: true },
     { id: 'moderat', label: 'Privire moderată', requiresReport: true },
-    { id: 'integrare', label: 'Plan de integrare', requiresReport: true },
+    { id: 'integrare', label: 'Ce faci cu asta', requiresReport: true },
   ];
 
   return (
@@ -70,7 +66,7 @@ export function Header({
               VERITAS
             </div>
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Testul fără filtru
+              Cu bune și cu rele
             </div>
           </div>
         </Button>
@@ -86,20 +82,20 @@ export function Header({
             onChange={onToggleTheme}
             aria-label={
               theme === 'dark'
-                ? 'Comută la modul luminos'
-                : 'Comută la modul întunecat'
+                ? 'Treci pe tema luminoasă'
+                : 'Treci pe tema întunecată'
             }
             className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50 px-2.5 text-[12px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
           >
             {theme === 'dark' ? (
               <>
                 <Sun className="h-4 w-4 text-amber-400" />
-                <span className="hidden lg:inline">Luminos</span>
+                <span className="hidden lg:inline">Luminoasă</span>
               </>
             ) : (
               <>
                 <Moon className="h-4 w-4 text-indigo-600" />
-                <span className="hidden lg:inline">Întunecat</span>
+                <span className="hidden lg:inline">Întunecată</span>
               </>
             )}
           </ToggleButton>
@@ -110,7 +106,7 @@ export function Header({
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-[12px] font-semibold text-slate-800 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-700"
             >
               <Download className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
-              <span className="hidden sm:inline">Descarcă raport PDF</span>
+              <span className="hidden sm:inline">Salvează PDF</span>
               <span className="sm:hidden">PDF</span>
             </Button>
           )}
@@ -122,7 +118,7 @@ export function Header({
         <div className="border-t border-slate-200/70 bg-slate-50/70 dark:border-slate-800/80 dark:bg-[#0e1520]/80">
           <div className="mx-auto max-w-[1220px] px-4 sm:px-6">
             <TabList
-              aria-label="Secțiunile raportului VERITAS"
+              aria-label="Secțiunile rezultatului"
               className="no-scrollbar flex items-center gap-1 overflow-x-auto py-1.5 sm:justify-center sm:gap-2"
             >
               {tabs.map((tab) => {
@@ -147,7 +143,7 @@ export function Header({
                       )}
                       {tab.id === 'rezumat' && isDemoView && (
                         <span className="rounded bg-amber-100 px-1 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-                          Demo
+                          Exemplu
                         </span>
                       )}
                     </span>

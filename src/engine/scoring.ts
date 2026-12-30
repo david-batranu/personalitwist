@@ -1,263 +1,271 @@
-import { AXIS_ORDER } from '../data/axes';
 import { ARCHETYPES } from '../data/archetypes';
-import { getQuestionsForMode } from '../data/questions';
+import { PITFALLS } from '../data/pitfalls';
+import { LIKERT_OPTIONS, getQuestionsForMode } from '../data/questions';
+import { STRENGTHS } from '../data/strengths';
+import { TRAIT_ORDER, TRAITS } from '../data/traits';
 import type {
   ArchetypeDefinition,
-  AxisId,
-  ComputedMetric,
-  ComputedPerspective,
-  MetricDefinition,
-  PerspectiveKind,
+  Evidence,
+  Insight,
+  PitfallInsight,
+  Pole,
   Question,
   ReportResult,
+  Side,
   TestMode,
+  TraitId,
+  TraitResult,
 } from '../types/personality';
 
-function clamp(value: number, min = 0, max = 100): number {
-  return Math.max(min, Math.min(max, Math.round(value)));
-}
+type Answers = Record<string, number>;
+type Positions = Record<TraitId, number>;
 
-/**
- * Normalizează un răspuns Likert (1..5) pe scala 0..100,
- * inversând scorul atunci când itemul are `reverse: true`.
- */
-export function normalizeAnswer(rawValue: number, reverse?: boolean): number {
-  const bounded = Math.max(1, Math.min(5, rawValue));
-  const effective = reverse ? 6 - bounded : bounded;
-  return ((effective - 1) / 4) * 100;
-}
+/** Sub pragul ăsta, o trăsătură e considerată „la mijloc”. */
+const MIDDLE_BAND = 0.15;
+/** De aici în sus spunem „clar”, nu „mai degrabă”. */
+const CLEAR_LEAN = 0.5;
 
-function mean(values: number[], fallback = 50): number {
+const POLES: Pole[] = ['low', 'high'];
+
+const UNDEFINED_PROFILE = ARCHETYPES.find((a) => a.trait === null)!;
+
+function mean(values: number[], fallback: number): number {
   if (values.length === 0) return fallback;
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-function computeAxisProfile(
-  questions: Question[],
-  answers: Record<string, number>,
-): Record<AxisId, number> {
-  const profile = {} as Record<AxisId, number>;
-
-  for (const axis of AXIS_ORDER) {
-    const axisItems = questions.filter((q) => q.axis === axis);
-    const values: number[] = [];
-
-    for (const item of axisItems) {
-      const raw = answers[item.id];
-      if (typeof raw !== 'number') continue;
-      const normalized = normalizeAnswer(raw, item.reverse);
-      // Pentru potrivirea arhetipului: itemii `light` și `moderate` arată intensitatea
-      // trăsăturii; pentru itemii `shadow` combinăm mai ponderat ca să evităm dublarea.
-      if (item.perspective === 'light') {
-        values.push(normalized);
-      } else if (item.perspective === 'moderate') {
-        values.push(normalized * 0.65 + 22);
-      } else {
-        // Umbra mare indică tensiune pe axă, păstrând diferențierea între arhetipuri
-        values.push(axis === 'claritate' || axis === 'intensitate' || axis === 'autonomie' || axis === 'autenticitate'
-          ? normalized * 0.55 + 25
-          : 100 - normalized * 0.45);
-      }
-    }
-
-    profile[axis] = clamp(mean(values, 50));
-  }
-
-  return profile;
+/** Transformă un răspuns 1..5 în 0..1. */
+export function normalizeAnswer(raw: number): number {
+  return (Math.max(1, Math.min(5, raw)) - 1) / 4;
 }
 
-function computePerspectiveAxisScores(
-  questions: Question[],
-  answers: Record<string, number>,
-): Record<PerspectiveKind, Record<AxisId, number>> {
-  const perspectives: PerspectiveKind[] = ['light', 'shadow', 'moderate'];
-  const result = {} as Record<PerspectiveKind, Record<AxisId, number>>;
-
-  for (const perspective of perspectives) {
-    const map = {} as Record<AxisId, number>;
-    for (const axis of AXIS_ORDER) {
-      const items = questions.filter(
-        (q) => q.axis === axis && q.perspective === perspective,
-      );
-      const vals = items
-        .map((q) => {
-          const raw = answers[q.id];
-          return typeof raw === 'number' ? normalizeAnswer(raw, q.reverse) : null;
-        })
-        .filter((v): v is number => v !== null);
-      map[axis] = clamp(mean(vals, 50));
-    }
-    result[perspective] = map;
-  }
-
-  return result;
+function meanAnswer(questions: Question[], answers: Answers): number {
+  return mean(
+    questions
+      .filter((q) => typeof answers[q.id] === 'number')
+      .map((q) => normalizeAnswer(answers[q.id])),
+    0.5,
+  );
 }
 
 /**
- * Potrivire între vectorul de axe al utilizatorului și vectorul-țintă al arhetipului.
- * Folosim o combinație dintre distanța euclidiană normalizată și corelația de formă,
- * astfel încât toate cele 8 arhetipuri să fie accesibile cu profiluri distincte.
+ * Poziția pe fiecare trăsătură: cât te-ai regăsit într-un capăt minus cât te-ai
+ * regăsit în celălalt. Cine zice „da” la orice se anulează singur, pentru că
+ * ambele capete cresc la fel.
  */
-function scoreArchetypeMatch(
-  userAxes: Record<AxisId, number>,
-  archetype: ArchetypeDefinition,
+function computePositions(questions: Question[], answers: Answers): Positions {
+  const positions = {} as Positions;
+  for (const trait of TRAIT_ORDER) {
+    const [low, high] = POLES.map((pole) =>
+      meanAnswer(
+        questions.filter((q) => q.trait === trait && q.pole === pole),
+        answers,
+      ),
+    );
+    positions[trait] = high - low;
+  }
+  return positions;
+}
+
+/**
+ * Scorul unei calități sau al unui cusur. Contează mai ales răspunsurile la
+ * întrebările despre exact lucrul ăla (70%), apoi poziția pe trăsătură (30%),
+ * care are de patru ori mai multe întrebări în spate și reduce zgomotul.
+ */
+function computeInsightScore(
+  cellQuestions: Question[],
+  answers: Answers,
+  position: number,
+  pole: Pole,
 ): number {
-  const userVec = AXIS_ORDER.map((a) => userAxes[a]);
-  const targetVec = AXIS_ORDER.map((a) => archetype.axisProfile[a]);
-
-  const userMean = mean(userVec);
-  const targetMean = mean(targetVec);
-
-  let dot = 0;
-  let userNorm = 0;
-  let targetNorm = 0;
-  let sqDist = 0;
-
-  for (let i = 0; i < AXIS_ORDER.length; i++) {
-    const du = userVec[i] - userMean;
-    const dt = targetVec[i] - targetMean;
-    dot += du * dt;
-    userNorm += du * du;
-    targetNorm += dt * dt;
-    sqDist += (userVec[i] - targetVec[i]) ** 2;
-  }
-
-  const rmse = Math.sqrt(sqDist / AXIS_ORDER.length);
-  const distSimilarity = Math.max(0, 100 - rmse * 1.45);
-  const cosineShape =
-    userNorm > 0 && targetNorm > 0
-      ? ((dot / Math.sqrt(userNorm * targetNorm) + 1) / 2) * 100
-      : 50;
-
-  return distSimilarity * 0.6 + cosineShape * 0.4;
+  const direct = meanAnswer(cellQuestions, answers);
+  const towardsPole = (1 + (pole === 'high' ? position : -position)) / 2;
+  return Math.round((direct * 0.7 + towardsPole * 0.3) * 100);
 }
 
-function computeMetricValue(
-  metric: MetricDefinition,
-  perspectiveAxisScores: Record<PerspectiveKind, Record<AxisId, number>>,
-  overallPerspectiveScore: number,
-  axisScores: Record<AxisId, number>,
-): number {
-  let weighted = 0;
-  let totalWeight = 0;
-
-  for (const [axis, weight] of Object.entries(metric.weights) as [AxisId, number][]) {
-    const perspectiveVal = perspectiveAxisScores[metric.perspectiveBias][axis];
-    const axisVal = axisScores[axis];
-    // Combină scorul exact pe perspectiva aferentă cu tendința generală a axei
-    const blended = perspectiveVal * 0.68 + axisVal * 0.32;
-    weighted += blended * weight;
-    totalWeight += weight;
-  }
-
-  const base = totalWeight > 0 ? weighted / totalWeight : overallPerspectiveScore;
-  return clamp(base * 0.78 + overallPerspectiveScore * 0.22, 12, 98);
+function describeFrequency(score: number): string {
+  if (score >= 75) return 'Foarte des';
+  if (score >= 55) return 'Des';
+  if (score >= 40) return 'Uneori';
+  return 'Rareori';
 }
 
-function getPerspectiveBadge(perspective: PerspectiveKind, score: number): string {
-  if (perspective === 'light') {
-    if (score >= 78) return 'Foarte solid';
-    if (score >= 58) return 'Pozitiv';
-    return 'În creștere';
-  }
-  if (perspective === 'shadow') {
-    if (score >= 72) return 'Intens';
-    if (score >= 50) return 'Negativ';
-    return 'Temperat';
-  }
-  if (score >= 72) return 'Echilibrat';
-  if (score >= 50) return 'Moderat';
-  return 'Polarizat';
+function collectEvidence(questions: Question[], answers: Answers): Evidence[] {
+  return questions
+    .filter((q) => typeof answers[q.id] === 'number')
+    .sort((a, b) => answers[b.id] - answers[a.id])
+    .map((q) => ({
+      question: q.text,
+      answer: LIKERT_OPTIONS[answers[q.id] - 1].label,
+    }));
 }
 
-export function computeReport(
-  answers: Record<string, number>,
-  mode: TestMode,
-): ReportResult {
+/** Pentru fiecare trăsătură păstrăm capătul care se vede mai tare, apoi ordonăm. */
+function rankInsights<T extends Insight>(
+  side: Side,
+  questions: Question[],
+  answers: Answers,
+  positions: Positions,
+  decorate: (base: Omit<Insight, 'title' | 'text'>) => T,
+): T[] {
+  return TRAIT_ORDER.map((trait) => {
+    const [low, high] = POLES.map((pole) => {
+      const cell = questions.filter(
+        (q) => q.trait === trait && q.pole === pole && q.side === side,
+      );
+      const score = computeInsightScore(cell, answers, positions[trait], pole);
+      return { cell, pole, score };
+    });
+    const winner = high.score >= low.score ? high : low;
+    return decorate({
+      id: `${trait}-${winner.pole}`,
+      trait,
+      pole: winner.pole,
+      score: winner.score,
+      level: describeFrequency(winner.score),
+      evidence: collectEvidence(winner.cell, answers),
+    });
+  }).sort((a, b) => b.score - a.score);
+}
+
+/**
+ * Ce merită arătat pe larg: cel mult 4, dar numai ce apare măcar uneori.
+ * Primele două rămân mereu, ca să existe ceva de citit în fiecare perspectivă.
+ */
+export function pickVisible<T extends Insight>(ranked: T[]): T[] {
+  return ranked.slice(0, 4).filter((item, i) => i < 2 || item.score >= 45);
+}
+
+function describeLean(
+  id: TraitId,
+  value: number,
+  lean: TraitResult['lean'],
+): string {
+  if (lean === 'middle') return 'La mijloc';
+  const pole = TRAITS[id].poles[lean];
+  const strength = Math.abs(value) >= CLEAR_LEAN ? 'Clar' : 'Mai degrabă';
+  return `${strength} ${pole.charAt(0).toLowerCase()}${pole.slice(1)}`;
+}
+
+/**
+ * Trăsăturile, de la cea mai pronunțată. La egalitate câștigă cea cu răspunsuri
+ * mai hotărâte la calități și cusururi, nu cea care apare prima în listă.
+ */
+function describeTraits(
+  positions: Positions,
+  insights: Insight[],
+): TraitResult[] {
+  const conviction = (id: TraitId) =>
+    insights
+      .filter((i) => i.trait === id)
+      .reduce((sum, i) => sum + i.score, 0);
+  return TRAIT_ORDER.map((id): TraitResult => {
+    const value = positions[id];
+    const lean =
+      Math.abs(value) < MIDDLE_BAND ? 'middle' : value > 0 ? 'high' : 'low';
+    return {
+      id,
+      position: Math.round(value * 100),
+      lean,
+      percentHigh: Math.round((value + 1) * 50),
+      verdict: describeLean(id, value, lean),
+      text: TRAITS[id].everyday[lean],
+    };
+  }).sort(
+    (a, b) =>
+      Math.abs(b.position) - Math.abs(a.position) ||
+      conviction(b.id) - conviction(a.id),
+  );
+}
+
+/**
+ * Personajul e dat de trăsătura cea mai puternică, deci nu poate contrazice
+ * răspunsurile. Dacă nicio trăsătură nu trece de mijloc, o spunem pe față.
+ */
+function pickArchetypes(traits: TraitResult[]): {
+  archetype: ArchetypeDefinition;
+  secondary: ArchetypeDefinition | null;
+} {
+  const find = (trait: TraitResult) =>
+    ARCHETYPES.find((a) => a.trait === trait.id && a.pole === trait.lean);
+  const [first, second] = traits;
+  const archetype = find(first);
+  if (!archetype) {
+    return { archetype: UNDEFINED_PROFILE, secondary: null };
+  }
+  return { archetype, secondary: find(second) ?? null };
+}
+
+/** Spunem pe față când felul în care ai răspuns face rezultatul mai puțin sigur. */
+function buildNotes(
+  questions: Question[],
+  answers: Answers,
+  light: number,
+  shadow: number,
+): string[] {
+  const values = questions
+    .map((q) => answers[q.id])
+    .filter((v): v is number => typeof v === 'number');
+  const count = (v: number) => values.filter((x) => x === v).length;
+  const total = values.length;
+  if (total === 0) return [];
+
+  const neutral = count(3);
+  const mostRepeated = Math.max(...[1, 2, 4, 5].map(count));
+
+  if (mostRepeated / total >= 0.8) {
+    return [
+      'Ai dat aproape același răspuns peste tot, așa că rezultatul nu are pe ce să se sprijine. Dacă vrei ceva mai aproape de tine, mai fă o tură și folosește toată scala.',
+    ];
+  }
+  if (neutral / total >= 0.5) {
+    return [
+      `Ai răspuns „Depinde” la ${neutral} din ${total} de întrebări. E cinstit, dar rezultatul e mai mult o schiță decât un portret.`,
+    ];
+  }
+  if (light >= 75 && shadow <= 38) {
+    return [
+      'Ai răspuns cam ca la un interviu de angajare: aproape toate calitățile, aproape niciun cusur. Se poate să fie chiar așa. Dacă ai înfrumusețat puțin, refă testul cu gândul la săptămâna trecută, nu la varianta ta ideală.',
+    ];
+  }
+  return [];
+}
+
+export function computeReport(answers: Answers, mode: TestMode): ReportResult {
   const questions = getQuestionsForMode(mode);
-  const answeredQuestions = questions.filter(
-    (q) => typeof answers[q.id] === 'number',
+  const positions = computePositions(questions, answers);
+
+  const strengths = rankInsights<Insight>(
+    'strength',
+    questions,
+    answers,
+    positions,
+    (base) => ({ ...base, ...STRENGTHS[base.trait][base.pole] }),
+  );
+  const pitfalls = rankInsights<PitfallInsight>(
+    'pitfall',
+    questions,
+    answers,
+    positions,
+    (base) => ({ ...base, ...PITFALLS[base.trait][base.pole] }),
   );
 
-  const axisScores = computeAxisProfile(questions, answers);
-  const perspectiveAxisScores = computePerspectiveAxisScores(questions, answers);
+  const light = mean(strengths.map((s) => s.score), 50);
+  const shadow = mean(pitfalls.map((s) => s.score), 50);
 
-  const lightValues = answeredQuestions
-    .filter((q) => q.perspective === 'light')
-    .map((q) => normalizeAnswer(answers[q.id], q.reverse));
-  const shadowValues = answeredQuestions
-    .filter((q) => q.perspective === 'shadow')
-    .map((q) => normalizeAnswer(answers[q.id], q.reverse));
-  const moderateValues = answeredQuestions
-    .filter((q) => q.perspective === 'moderate')
-    .map((q) => normalizeAnswer(answers[q.id], q.reverse));
-
-  // Deviația față de mijloc pe axe (polarizarea extremelor amplifică ușor umbra și scade echilibrul)
-  const axisDistances = AXIS_ORDER.map((a) => Math.abs(axisScores[a] - 50));
-  const avgPolarization = mean(axisDistances); // 0..50
-  const polarizationIndex = clamp(avgPolarization * 2);
-
-  const rawLight = mean(lightValues, 50);
-  const rawShadow = mean(shadowValues, 50);
-  const rawModerate = mean(moderateValues, 50);
-
-  // Calibrare fină: rezultate realiste, nu 100% sau 0% artificial
-  const lightScore = clamp(rawLight * 0.88 + mean(AXIS_ORDER.map((a) => axisScores[a])) * 0.12, 18, 96);
-  const shadowScore = clamp(rawShadow * 0.85 + polarizationIndex * 0.15, 18, 95);
-  const balanceBonus = clamp(100 - polarizationIndex * 0.65);
-  const moderateScore = clamp(rawModerate * 0.82 + balanceBonus * 0.18, 22, 95);
-
-  const balanceIndex = clamp(100 - Math.abs(lightScore - shadowScore) * 0.45 - polarizationIndex * 0.35);
-
-  // Clasament arhetipuri
-  const ranked = ARCHETYPES.map((arch) => ({
-    archetype: arch,
-    score: scoreArchetypeMatch(axisScores, arch),
-  })).sort((a, b) => b.score - a.score);
-
-  const primary = ranked[0].archetype;
-  const secondary = ranked[1].archetype;
-  const archetypeMatch = clamp(ranked[0].score, 52, 98);
-
-  const buildPerspective = (
-    kind: PerspectiveKind,
-    score: number,
-  ): ComputedPerspective => {
-    const source = primary[kind];
-    const metrics = source.metrics.map((m) => ({
-      id: m.id,
-      label: m.label,
-      value: computeMetricValue(m, perspectiveAxisScores, score, axisScores),
-    })) as [ComputedMetric, ComputedMetric, ComputedMetric];
-
-    return {
-      score,
-      badge: getPerspectiveBadge(kind, score),
-      subtitle: source.subtitle,
-      chips: source.chips,
-      narrative: source.narrative,
-      calloutLabel: source.calloutLabel,
-      calloutText: source.calloutText,
-      metrics,
-    };
-  };
+  const traits = describeTraits(positions, [...strengths, ...pitfalls]);
+  const { archetype, secondary } = pickArchetypes(traits);
 
   return {
     mode,
-    answeredCount: answeredQuestions.length,
+    answeredCount: questions.filter((q) => typeof answers[q.id] === 'number')
+      .length,
     totalQuestions: questions.length,
-    archetype: primary,
+    archetype,
     secondaryArchetype: secondary,
-    archetypeMatch,
-    axisScores,
-    perspectiveAxisScores,
-    light: buildPerspective('light', lightScore),
-    shadow: buildPerspective('shadow', shadowScore),
-    moderate: buildPerspective('moderate', moderateScore),
-    lightScore,
-    shadowScore,
-    moderateScore,
-    balanceIndex,
-    polarizationIndex,
+    strengths,
+    pitfalls,
+    traits,
+    notes: buildNotes(questions, answers, light, shadow),
   };
 }

@@ -20,15 +20,15 @@ export function LockedTabPrompt({
         <Lock className="h-5 w-5" />
       </span>
       <h2 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        Raportul se deblochează la finalul testului
+        Încă n-avem ce să-ți spunem
       </h2>
       <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
-        Ai completat{' '}
+        Ai răspuns la{' '}
         <strong className="tabular-nums">
           {answeredCount} din {totalQuestions}
         </strong>{' '}
-        afirmații. Continuă răspunsurile pentru profilul tău real sau
-        explorează un profil demonstrativ.
+        de întrebări. Termină testul și afli tot, sau uită-te până atunci la un
+        exemplu.
       </p>
       <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
         <Button
@@ -43,7 +43,7 @@ export function LockedTabPrompt({
           className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-[13.5px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           <Eye className="h-4 w-4" />
-          Vezi profilul demonstrativ
+          Vezi un exemplu
         </Button>
       </div>
     </div>

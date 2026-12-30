@@ -4,9 +4,6 @@ import {
   Check,
   Copy,
   Link2,
-  MoonStar,
-  Scale,
-  SunMedium,
   X,
 } from 'lucide-react';
 import {
@@ -16,8 +13,10 @@ import {
   Modal,
   ModalOverlay,
 } from 'react-aria-components';
+import { TRAIT_ORDER } from '../data/traits';
 import { encodeSharePayload } from '../engine/shareCodec';
 import type { ReportResult, TestMode } from '../types/personality';
+import { TraitSlider } from './ui/TraitSlider';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -25,6 +24,14 @@ interface ShareModalProps {
   report: ReportResult;
   answers: Record<string, number>;
   mode: TestMode;
+}
+
+/** Titlurile sunt scrise la persoana a doua, așa că le cităm ca atare. */
+function topTitles(insights: ReportResult['strengths']): string {
+  return insights
+    .slice(0, 3)
+    .map((i) => `„${i.title.replace(/[„”]/g, '')}”`)
+    .join(', ');
 }
 
 export function ShareModal({
@@ -46,12 +53,10 @@ export function ShareModal({
 
   const summaryText = useMemo(() => {
     return [
-      `VERITAS — Test de personalitate fără filtru`,
-      `Arhetip: ${report.archetype.name} (${report.archetype.tagline})`,
-      `• Lumini: ${report.light.score}% — ${report.light.calloutText}`,
-      `• Umbre: ${report.shadow.score}% — ${report.shadow.calloutText}`,
-      `• Privire moderată: ${report.moderate.score}% — ${report.moderate.calloutText}`,
-      `„${report.archetype.conclusionQuote}”`,
+      `Mi-a ieșit „${report.archetype.name}”: ${report.archetype.tagline.charAt(0).toLowerCase()}${report.archetype.tagline.slice(1)}.`,
+      `Ce am bun: ${topTitles(report.strengths)}.`,
+      `Ce mă încurcă: ${topTitles(report.pitfalls)}.`,
+      `Tu ce zici, se potrivește?`,
     ].join('\n');
   }, [report]);
 
@@ -99,7 +104,7 @@ export function ShareModal({
       isDismissable
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
-      <Modal className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none dark:border-slate-700 dark:bg-[#131b29]">
+      <Modal className="w-full max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none dark:border-slate-700 dark:bg-[#131b29]">
         <Dialog className="outline-none">
           {({ close }) => (
             <>
@@ -109,10 +114,10 @@ export function ShareModal({
                     slot="title"
                     className="text-[18px] font-extrabold tracking-tight text-slate-900 dark:text-white"
                   >
-                    Distribuie rezultatele
+                    Trimite rezultatul
                   </Heading>
                   <p className="mt-0.5 text-[12.5px] text-slate-500 dark:text-slate-400">
-                    Dacă ai curaj să arăți și umbra, nu doar luminile.
+                    Cu bune și cu rele. Nu se poate trimite doar jumătate.
                   </p>
                 </div>
                 <Button
@@ -126,49 +131,22 @@ export function ShareModal({
 
               {/* Card previzualizare */}
               <div className="mt-5 rounded-2xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 p-5 dark:border-slate-700/80 dark:from-[#0f1724] dark:via-[#141d2e] dark:to-[#1a1f36]">
-                <div className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">
-                  VERITAS · 3 perspective
-                </div>
-                <div className="mt-1.5 text-[18px] font-extrabold uppercase tracking-wide text-slate-900 dark:text-white">
+                <div className="text-[20px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                   {report.archetype.name}
                 </div>
                 <p className="mt-0.5 text-[12.5px] text-slate-600 dark:text-slate-300">
                   {report.archetype.tagline}
                 </p>
 
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/80 p-2.5 text-center dark:border-emerald-500/25 dark:bg-emerald-500/12">
-                    <SunMedium className="mx-auto h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
-                    <div className="mt-1 tabular-nums text-[16px] font-extrabold text-emerald-800 dark:text-emerald-200">
-                      {report.light.score}%
-                    </div>
-                    <div className="text-[10px] font-semibold text-emerald-700/80 dark:text-emerald-300/80">
-                      Lumini
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-2.5 text-center dark:border-rose-500/25 dark:bg-rose-500/12">
-                    <MoonStar className="mx-auto h-3.5 w-3.5 text-rose-600 dark:text-rose-300" />
-                    <div className="mt-1 tabular-nums text-[16px] font-extrabold text-rose-800 dark:text-rose-200">
-                      {report.shadow.score}%
-                    </div>
-                    <div className="text-[10px] font-semibold text-rose-700/80 dark:text-rose-300/80">
-                      Umbre
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/80 p-2.5 text-center dark:border-indigo-500/25 dark:bg-indigo-500/12">
-                    <Scale className="mx-auto h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
-                    <div className="mt-1 tabular-nums text-[16px] font-extrabold text-indigo-800 dark:text-indigo-200">
-                      {report.moderate.score}%
-                    </div>
-                    <div className="text-[10px] font-semibold text-indigo-700/80 dark:text-indigo-300/80">
-                      Moderat
-                    </div>
-                  </div>
+                <div className="mt-5 space-y-4">
+                  {TRAIT_ORDER.map((id) => (
+                    <TraitSlider
+                      key={id}
+                      trait={report.traits.find((t) => t.id === id)!}
+                    />
+                  ))}
                 </div>
 
-                <p className="mt-4 text-[12px] italic leading-relaxed text-slate-600 dark:text-slate-300">
-                  „{report.archetype.conclusionQuote}”
-                </p>
               </div>
 
               {/* Acțiuni copiere */}
@@ -180,12 +158,12 @@ export function ShareModal({
                   {copiedText ? (
                     <>
                       <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                      Rezumat copiat!
+                      Copiat!
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      Copiază rezumatul
+                      Copiază ca text
                     </>
                   )}
                 </Button>
@@ -197,12 +175,12 @@ export function ShareModal({
                   {copiedLink ? (
                     <>
                       <Check className="h-4 w-4 text-emerald-400 dark:text-emerald-600" />
-                      Link copiat!
+                      Copiat!
                     </>
                   ) : (
                     <>
                       <Link2 className="h-4 w-4" />
-                      Copiază linkul profilului
+                      Copiază linkul
                     </>
                   )}
                 </Button>
@@ -211,10 +189,9 @@ export function ShareModal({
               <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-amber-900 dark:border-amber-500/25 dark:bg-amber-950/30 dark:text-amber-200">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
-                  Linkul conține răspunsurile tale codificate direct în URL
-                  (după <code className="font-mono">#profil=</code>), ca să
-                  poată fi deschis fără server. Notițele din jurnal{' '}
-                  <strong>nu</strong> sunt incluse.
+                  Cine primește linkul vede rezultatul complet și poate afla și
+                  ce ai răspuns la fiecare întrebare. Ce ai scris la exerciții{' '}
+                  <strong>nu</strong> e în link.
                 </span>
               </div>
             </>

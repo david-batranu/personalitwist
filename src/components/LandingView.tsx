@@ -40,31 +40,31 @@ export function LandingView({
     <main className="mx-auto max-w-[1140px] px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       {/* Secțiunea Hero */}
       <section className="mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.09em] text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-500/10 dark:text-indigo-300">
+        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1 text-[12.5px] font-semibold text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-500/10 dark:text-indigo-300">
           <Sparkles className="h-3.5 w-3.5" />
-          Test de personalitate · 3 perspective
+          Test de personalitate, cu un twist
         </div>
 
         <h1 className="mt-5 text-balance text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[54px] lg:leading-[1.08] dark:text-white">
-          Personalitatea ta,{' '}
+          Tu,{' '}
           <span className="bg-gradient-to-r from-emerald-600 via-indigo-600 to-rose-600 bg-clip-text text-transparent dark:from-emerald-400 dark:via-indigo-400 dark:to-rose-400">
-            fără filtru
+            cu bune și cu rele
           </span>
           .
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-pretty text-[16px] leading-relaxed text-slate-600 sm:text-[17.5px] dark:text-slate-300">
-          Majoritatea testelor online te flatează și îți vând doar jumătate din
-          poveste. Același set de răspunsuri îți arată aici toate cele trei
-          fațete: <strong>ce te ridică</strong>, <strong>ce te sabotează</strong>{' '}
-          și <strong>cine ești de fapt zi de zi</strong>.
+          Majoritatea testelor îți spun că ești o persoană minunată și se opresc
+          acolo. Ăsta merge mai departe. Din aceleași răspunsuri afli{' '}
+          <strong>ce ai bun</strong>, <strong>ce te încurcă</strong> și{' '}
+          <strong>cum ești într-o marți obișnuită</strong>.
         </p>
       </section>
 
       {/* Previzualizare: cele 3 perspective */}
       <section
         className="mt-10 grid gap-4 md:grid-cols-3"
-        aria-label="Cele trei perspective ale raportului"
+        aria-label="Cele trei părți ale rezultatului"
       >
         <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/90 to-white p-5 dark:border-emerald-500/25 dark:from-emerald-950/45 dark:to-[#131c28]">
           <div className="flex items-center gap-2.5">
@@ -72,17 +72,17 @@ export function LandingView({
               <SunMedium className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-700 dark:text-emerald-300">
-                1. Aspecte pozitive
+              <div className="text-[15.5px] font-extrabold tracking-tight text-emerald-700 dark:text-emerald-300">
+                Aspecte pozitive
               </div>
               <div className="text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
-                Lumini reale, fără lingușire
+                Ce ar spune cine te iubește
               </div>
             </div>
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-            Punctele forte care chiar se văd sub presiune — cum gândești, ce îi
-            stabilizează pe cei din jur și unde poți avea încredere în tine.
+            La ce te pricepi, de ce te caută oamenii și pe ce te poți baza la
+            tine. Fără complimente din oficiu.
           </p>
         </div>
 
@@ -92,17 +92,17 @@ export function LandingView({
               <MoonStar className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-rose-700 dark:text-rose-300">
-                2. Aspecte negative
+              <div className="text-[15.5px] font-extrabold tracking-tight text-rose-700 dark:text-rose-300">
+                Aspecte negative
               </div>
               <div className="text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
-                Umbre și tipare de autosabotaj
+                Ce nu-ți spune nimeni în față
               </div>
             </div>
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-            Partea incomodă pe care alte teste o ocolesc: mecanismele tale de
-            apărare, ce refuzi să auzi și felul în care îți pui singur piedici.
+            Cum îți pui piedici și ce îi scoate pe ceilalți din sărite la tine.
+            Înțeapă puțin, dar e spus cu drag.
           </p>
         </div>
 
@@ -112,17 +112,17 @@ export function LandingView({
               <Scale className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-700 dark:text-indigo-300">
-                3. Privire moderată
+              <div className="text-[15.5px] font-extrabold tracking-tight text-indigo-700 dark:text-indigo-300">
+                Privire moderată
               </div>
               <div className="text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
-                Echilibrul real, între extreme
+                Tu, într-o marți obișnuită
               </div>
             </div>
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-            Nici erou, nici ticălos: cum negociezi compromisurile cotidiene,
-            unde funcționezi cel mai bine și ce merită păstrat ca atare.
+            Nici sfânt, nici ticălos. Cum ești când nu se întâmplă nimic
+            special și ce poți face cu asta chiar de azi.
           </p>
         </div>
       </section>
@@ -138,11 +138,11 @@ export function LandingView({
         >
           <div className="mb-4 flex items-center justify-between gap-2">
             <span className="text-[13px] font-bold text-slate-900 dark:text-white">
-              Alege varianta de test
+              Cât timp ai?
             </span>
             <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
               <Clock className="h-3.5 w-3.5" />
-              Poți schimba oricând fără să pierzi răspunsurile
+              Poți trece oricând de la una la alta
             </span>
           </div>
 
@@ -160,11 +160,11 @@ export function LandingView({
                 </span>
               </div>
               <div className="mt-1 tabular-nums text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
-                36 de afirmații · ~6 minute
+                48 de întrebări, cam 6 minute
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Profil detaliat pe toate cele 6 axe, cu indicatori mai preciși
-                și verificare încrucișată.
+                Fiecare lucru e întrebat în două feluri, așa că rezultatul e mai
+                aproape de tine.
               </p>
             </Radio>
 
@@ -177,15 +177,15 @@ export function LandingView({
                   Test rapid
                 </span>
                 <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                  Esențial
+                  Pe fugă
                 </span>
               </div>
               <div className="mt-1 tabular-nums text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
-                18 afirmații · ~3 minute
+                24 de întrebări, cam 3 minute
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Acoperă toate cele 6 axe și 3 perspective, apoi îl poți extinde
-                oricând la varianta completă.
+                Afli esențialul. Dacă te prinde, continui cu celelalte 24 de unde
+                ai rămas.
               </p>
             </Radio>
           </div>
@@ -198,14 +198,14 @@ export function LandingView({
                 onPress={onOpenReport}
                 className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 text-[14.5px] font-bold text-white shadow-sm transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
               >
-                Vezi raportul tău
+                Vezi rezultatul
                 <ArrowRight className="h-4 w-4" />
               </Button>
               <Button
                 onPress={onStart}
                 className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-[14px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                Revizuiește răspunsurile
+                Schimbă răspunsurile
               </Button>
             </>
           ) : (
@@ -225,7 +225,7 @@ export function LandingView({
                 className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-[14px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
               >
                 <Eye className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                Vezi un profil demonstrativ
+                Vezi un exemplu
               </Button>
             </>
           )}
@@ -233,15 +233,14 @@ export function LandingView({
 
         <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[12px] text-slate-500 dark:text-slate-400">
           <Lock className="h-3.5 w-3.5 shrink-0" />
-          100% client-side, fără cont. Răspunsurile rămân exclusiv pe dispozitivul tău.
+          Fără cont. Răspunsurile rămân la tine, în browser.
         </p>
       </section>
 
       {/* Nota metodologică discretă */}
       <p className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-        VERITAS este un instrument de reflecție și autocunoaștere, nu un
-        diagnostic clinic. Răspunde după cum reacționezi de obicei, nu după cum
-        ai vrea să pari.
+        Răspunde cum ești de obicei, nu cum ți-ar plăcea să fii. Testul e făcut
+        ca să te pună pe gânduri, nu ca să-ți dea un diagnostic.
       </p>
     </main>
   );

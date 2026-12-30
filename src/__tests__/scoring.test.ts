@@ -1,148 +1,172 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHETYPES, DEMO_ANSWERS } from '../data/archetypes';
-import { AXIS_ORDER } from '../data/axes';
+import { ARCHETYPES } from '../data/archetypes';
+import { DEMO_ANSWERS } from '../data/demo';
 import { QUESTIONS, getQuestionsForMode } from '../data/questions';
-import { computeReport, normalizeAnswer } from '../engine/scoring';
+import { TRAIT_ORDER } from '../data/traits';
+import { computeReport, normalizeAnswer, pickVisible } from '../engine/scoring';
 import { decodeSharePayload, encodeSharePayload } from '../engine/shareCodec';
-import type { ArchetypeDefinition } from '../types/personality';
+import type { Question, TraitId } from '../types/personality';
 
-function buildAnswersForArchetype(
-  target: ArchetypeDefinition,
-): Record<string, number> {
-  const answers: Record<string, number> = {};
-  for (const q of QUESTIONS) {
-    const axisScore = target.axisProfile[q.axis];
-    // Convertim scorul țintă 0..100 în 1..5
-    let raw: number;
-    if (q.perspective === 'light') {
-      raw = Math.round(1 + (axisScore / 100) * 4);
-    } else if (q.perspective === 'moderate') {
-      raw = Math.round(2 + (axisScore / 100) * 2.5);
-    } else {
-      const highAxes = ['claritate', 'intensitate', 'autonomie', 'autenticitate'];
-      const effective = highAxes.includes(q.axis) ? axisScore : 100 - axisScore;
-      raw = Math.round(1 + (effective / 100) * 4);
-    }
-    raw = Math.max(1, Math.min(5, raw));
-    if (q.reverse) {
-      raw = 6 - raw;
-    }
-    answers[q.id] = raw;
-  }
-  return answers;
-}
+const answerAll = (fn: (q: Question) => number) =>
+  Object.fromEntries(QUESTIONS.map((q) => [q.id, fn(q)]));
+
+const clampLikert = (v: number) => Math.max(1, Math.min(5, Math.round(v)));
+
+/** Un om cu pozițiile date, plus o eventuală tendință de a zice „da” la orice. */
+const answersFor = (profile: Partial<Record<TraitId, number>>, agree = 0) =>
+  answerAll((q) =>
+    clampLikert(
+      3 + agree + (q.pole === 'high' ? 2 : -2) * (profile[q.trait] ?? 0),
+    ),
+  );
 
 describe('normalizeAnswer', () => {
-  it('mapează corect scala 1..5 la 0..100', () => {
-    expect(normalizeAnswer(1)).toBe(0);
-    expect(normalizeAnswer(3)).toBe(50);
-    expect(normalizeAnswer(5)).toBe(100);
-  });
-
-  it('inversează corect itemii cu reverse=true', () => {
-    expect(normalizeAnswer(1, true)).toBe(100);
-    expect(normalizeAnswer(2, true)).toBe(75);
-    expect(normalizeAnswer(4, true)).toBe(25);
-    expect(normalizeAnswer(5, true)).toBe(0);
+  it('mapează scala 1..5 la 0..1', () => {
+    expect([1, 3, 5].map(normalizeAnswer)).toEqual([0, 0.5, 1]);
   });
 });
 
-describe('computeReport', () => {
-  it('produce Arhitectul sceptic și scoruri realiste pentru DEMO_ANSWERS', () => {
-    const report = computeReport(DEMO_ANSWERS, 'complet');
-    expect(report.archetype.id).toBe('arhitectul-sceptic');
-    expect(report.lightScore).toBeGreaterThanOrEqual(65);
-    expect(report.lightScore).toBeLessThanOrEqual(85);
-    expect(report.shadowScore).toBeGreaterThanOrEqual(52);
-    expect(report.shadowScore).toBeLessThanOrEqual(75);
-    expect(report.moderateScore).toBeGreaterThanOrEqual(58);
-    expect(report.moderateScore).toBeLessThanOrEqual(80);
-    expect(report.answeredCount).toBe(36);
-    expect(report.totalQuestions).toBe(36);
+describe('sliderele', () => {
+  const traitOf = (value: number) =>
+    computeReport(answersFor({ oameni: value }), 'complet').traits.find((t) => t.id === 'oameni')!;
+
+  it('merg de la 0% la 100%, cu 50% la mijloc', () => {
+    expect([-1, 0, 1].map((v) => traitOf(v).percentHigh)).toEqual([0, 50, 100]);
   });
 
-  it('funcționează corect atât în modul rapid (18) cât și în modul complet (36)', () => {
-    const rapid = computeReport(DEMO_ANSWERS, 'rapid');
-    const complet = computeReport(DEMO_ANSWERS, 'complet');
-
-    expect(rapid.totalQuestions).toBe(18);
-    expect(rapid.answeredCount).toBe(18);
-    expect(complet.totalQuestions).toBe(36);
-    expect(Math.abs(rapid.lightScore - complet.lightScore)).toBeLessThanOrEqual(15);
-    expect(Math.abs(rapid.shadowScore - complet.shadowScore)).toBeLessThanOrEqual(15);
-    expect(Math.abs(rapid.moderateScore - complet.moderateScore)).toBeLessThanOrEqual(15);
+  it('spun în cuvinte cât de departe ești de mijloc', () => {
+    expect(traitOf(0).verdict).toBe('La mijloc');
+    expect(traitOf(0.25).verdict).toBe('Mai degrabă aproape');
+    expect(traitOf(0.5).verdict).toBe('Clar aproape');
+    expect(traitOf(-1).verdict).toBe('Clar cu distanță');
   });
 
-  it('păstrează toate scorurile și sub-metricile în intervalul [0, 100]', () => {
-    const allOnes = Object.fromEntries(QUESTIONS.map((q) => [q.id, 1]));
-    const allFives = Object.fromEntries(QUESTIONS.map((q) => [q.id, 5]));
+  it('nu se mișcă dacă zici „da” la orice', () => {
+    expect(computeReport(answerAll(() => 5), 'complet').traits.every((t) => t.percentHigh === 50)).toBe(true);
+  });
+});
 
-    for (const sample of [allOnes, allFives, DEMO_ANSWERS]) {
-      const report = computeReport(sample, 'complet');
-      expect(report.lightScore).toBeGreaterThanOrEqual(0);
-      expect(report.lightScore).toBeLessThanOrEqual(100);
-      expect(report.shadowScore).toBeGreaterThanOrEqual(0);
-      expect(report.shadowScore).toBeLessThanOrEqual(100);
-      expect(report.moderateScore).toBeGreaterThanOrEqual(0);
-      expect(report.moderateScore).toBeLessThanOrEqual(100);
-
-      for (const axis of AXIS_ORDER) {
-        expect(report.axisScores[axis]).toBeGreaterThanOrEqual(0);
-        expect(report.axisScores[axis]).toBeLessThanOrEqual(100);
-      }
-
-      for (const p of [report.light, report.shadow, report.moderate]) {
-        for (const m of p.metrics) {
-          expect(m.value).toBeGreaterThanOrEqual(0);
-          expect(m.value).toBeLessThanOrEqual(100);
+describe('alegerea profilului', () => {
+  it('are câte un profil pentru fiecare capăt al fiecărei trăsături', () => {
+    for (const trait of TRAIT_ORDER) {
+      for (const pole of ['low', 'high'] as const) {
+        const expected = ARCHETYPES.find((a) => a.trait === trait && a.pole === pole);
+        const answers = answersFor({ [trait]: pole === 'high' ? 1 : -1 });
+        for (const mode of ['rapid', 'complet'] as const) {
+          const report = computeReport(answers, mode);
+          expect(report.archetype).toBe(expected);
+          expect(report.secondaryArchetype).toBeNull();
         }
       }
     }
   });
 
-  it('distinge clar majoritatea arhetipurilor pe profiluri sintetice diferite', () => {
-    const matchedIds = new Set<string>();
-    for (const arch of ARCHETYPES) {
-      const report = computeReport(buildAnswersForArchetype(arch), 'complet');
-      matchedIds.add(report.archetype.id);
-    }
-    expect(matchedIds.size).toBeGreaterThanOrEqual(6);
+  it('pomenește și a doua trăsătură, dacă se vede clar', () => {
+    const report = computeReport(answersFor({ ritm: -1, sinceritate: 0.5 }), 'complet');
+    expect(report.archetype.id).toBe('motanul-de-pe-calorifer');
+    expect(report.secondaryArchetype?.id).toBe('sincerul-de-serviciu');
   });
 
-  it('răspunsurile inverse influențează efectiv scorul final', () => {
-    const base = { ...DEMO_ANSWERS, q02: 1 }; // reverse -> 100
-    const flipped = { ...DEMO_ANSWERS, q02: 5 }; // reverse -> 0
-    const rBase = computeReport(base, 'complet');
-    const rFlipped = computeReport(flipped, 'complet');
-    expect(rBase.perspectiveAxisScores.light.claritate).toBeGreaterThan(
-      rFlipped.perspectiveAxisScores.light.claritate,
-    );
+  it('nu inventează un profil când răspunsurile nu trag în nicio direcție', () => {
+    for (const value of [1, 2, 3, 4, 5]) {
+      const report = computeReport(answerAll(() => value), 'complet');
+      expect(report.archetype.id).toBe('cameleonul');
+      expect(report.notes).toHaveLength(1);
+    }
+  });
+
+  it('nu se lasă influențată de cine zice „da” la orice', () => {
+    const profile = { gandire: 0.5, oameni: -0.5, independenta: 0.5, schimbare: 0, ritm: 0, sinceritate: 0.5 };
+    const calm = computeReport(answersFor(profile), 'complet');
+    const agreeable = computeReport(answersFor(profile, 1), 'complet');
+    expect(agreeable.archetype.id).toBe(calm.archetype.id);
+    for (const t of calm.traits) {
+      const other = agreeable.traits.find((x) => x.id === t.id);
+      expect(other?.position).toBe(t.position);
+    }
   });
 });
 
-describe('shareCodec', () => {
-  it('face round-trip complet pentru modul complet și rapid', () => {
-    const fullEncoded = encodeSharePayload(DEMO_ANSWERS, 'complet');
-    const fullDecoded = decodeSharePayload(`#${fullEncoded}`);
-    expect(fullDecoded).not.toBeNull();
-    expect(fullDecoded?.mode).toBe('complet');
-    expect(fullDecoded?.answers).toEqual(DEMO_ANSWERS);
-
-    const rapidAnswers: Record<string, number> = {};
-    for (const q of getQuestionsForMode('rapid')) {
-      rapidAnswers[q.id] = DEMO_ANSWERS[q.id];
+describe('ce apare în rezultat', () => {
+  it('fiecare listă are câte o intrare pe trăsătură, ordonată descrescător', () => {
+    const report = computeReport(DEMO_ANSWERS, 'complet');
+    for (const list of [report.strengths, report.pitfalls]) {
+      expect(new Set(list.map((i) => i.trait)).size).toBe(TRAIT_ORDER.length);
+      const scores = list.map((i) => i.score);
+      expect(scores).toEqual([...scores].sort((a, b) => b - a));
     }
-    const rapidEncoded = encodeSharePayload(rapidAnswers, 'rapid');
-    const rapidDecoded = decodeSharePayload(`#${rapidEncoded}`);
-    expect(rapidDecoded).not.toBeNull();
-    expect(rapidDecoded?.mode).toBe('rapid');
-    expect(Object.keys(rapidDecoded?.answers ?? {}).length).toBe(18);
   });
 
-  it('respinge hash-uri invalide sau incomplete', () => {
-    expect(decodeSharePayload('')).toBeNull();
-    expect(decodeSharePayload('#profil=v1.x.123')).toBeNull();
-    expect(decodeSharePayload('#profil=v1.c.' + '0'.repeat(36))).toBeNull();
-    expect(decodeSharePayload('#profil=v1.c.' + '9'.repeat(36))).toBeNull();
+  it('alege capătul în care te-ai regăsit, nu pe cel pe care l-ai negat', () => {
+    const yes = 'independenta-high-pitfall';
+    const no = 'independenta-low-pitfall';
+    const report = computeReport(
+      answerAll((q) => (q.id.startsWith(yes) ? 5 : q.id.startsWith(no) ? 1 : 3)),
+      'complet',
+    );
+    expect(report.pitfalls[0].id).toBe('independenta-high');
+    expect(report.pitfalls[0].evidence.map((e) => e.answer)).toEqual(['Exact eu', 'Exact eu']);
+  });
+
+  it('nu afirmă pe larg lucruri pe care le-ai respins, dincolo de primele două', () => {
+    const report = computeReport(
+      answerAll((q) => (q.side === 'pitfall' ? 1 : 4)),
+      'complet',
+    );
+    const visible = pickVisible(report.pitfalls);
+    expect(visible).toHaveLength(2);
+    expect(visible.every((p) => p.level === 'Rareori')).toBe(true);
+  });
+
+  it('semnalează răspunsurile „ca la interviu”', () => {
+    const report = computeReport(
+      answerAll((q) => (q.side === 'strength' ? (q.pole === 'high' ? 5 : 4) : 1)),
+      'complet',
+    );
+    expect(report.notes[0]).toContain('interviu');
+  });
+
+  it('nu pune note când răspunsurile sunt variate', () => {
+    expect(computeReport(DEMO_ANSWERS, 'complet').notes).toEqual([]);
+  });
+
+  it('ține toate scorurile între 0 și 100', () => {
+    for (const value of [1, 3, 5]) {
+      const r = computeReport(answerAll((q) => (q.pole === 'high' ? value : 6 - value)), 'complet');
+      const all = [...r.strengths, ...r.pitfalls].map((x) => x.score);
+      expect(Math.min(...all)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...all)).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('profilul demonstrativ e Arhitectul sceptic în ambele variante', () => {
+    expect(computeReport(DEMO_ANSWERS, 'rapid').archetype.id).toBe('arhitectul-sceptic');
+    expect(computeReport(DEMO_ANSWERS, 'complet').archetype.id).toBe('arhitectul-sceptic');
+  });
+});
+
+describe('linkul de distribuire', () => {
+  it('se decodează înapoi la aceleași răspunsuri', () => {
+    for (const mode of ['rapid', 'complet'] as const) {
+      const decoded = decodeSharePayload(`#${encodeSharePayload(DEMO_ANSWERS, mode)}`);
+      expect(decoded?.mode).toBe(mode);
+      const expected = Object.fromEntries(
+        getQuestionsForMode(mode).map((q) => [q.id, DEMO_ANSWERS[q.id]]),
+      );
+      expect(decoded?.answers).toEqual(expected);
+    }
+  });
+
+  it('respinge linkurile greșite, incomplete sau din versiunea veche', () => {
+    for (const bad of [
+      '',
+      '#profil=v2.x.123',
+      `#profil=v2.c.${'0'.repeat(48)}`,
+      `#profil=v2.c.${'9'.repeat(48)}`,
+      `#profil=v2.c.${'3'.repeat(24)}`,
+      `#profil=v1.c.${'3'.repeat(36)}`,
+    ]) {
+      expect(decodeSharePayload(bad)).toBeNull();
+    }
   });
 });

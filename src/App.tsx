@@ -80,7 +80,7 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-[#0b1019] dark:text-slate-100">
+    <div className="min-h-screen bg-slate-50 text-slate-900 print:min-h-0 print:bg-white! transition-colors duration-200 dark:bg-[#0b1019] dark:text-slate-100">
       {screen === 'landing' ? (
         <>
           <div className="print-hidden">
@@ -88,7 +88,6 @@ export function App() {
               theme={state.theme}
               onToggleTheme={toggleTheme}
               showTabs={false}
-              mode={state.mode}
               answeredCount={answeredInUserMode}
               totalQuestions={userModeQuestions.length}
               hasReport={hasReport}
@@ -120,7 +119,6 @@ export function App() {
             theme={state.theme}
             onToggleTheme={toggleTheme}
             showTabs
-            mode={activeMode}
             answeredCount={
               isSharedView ? modeQuestions.length : answeredInUserMode
             }
@@ -140,6 +138,7 @@ export function App() {
                   isDemoView={isDemoView}
                   isSharedView={isSharedView}
                   onStartOwnTest={() => startTest(state.mode)}
+                  onExtendTest={() => startTest('complet')}
                   onNavigateTab={navigateTab}
                   onPrint={handlePrint}
                   onOpenShare={() => setShareOpen(true)}
@@ -219,8 +218,8 @@ export function App() {
           </main>
 
           <footer className="border-t border-slate-200/70 py-5 text-center text-[11.5px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-            VERITAS · 100% client-side, fără cont. Instrument de autocunoaștere
-            și reflecție, nu diagnostic clinic.
+            Testul e făcut ca să te pună pe gânduri, nu ca să-ți dea un
+            diagnostic. Răspunsurile rămân în browserul tău.
           </footer>
         </Tabs>
       )}
